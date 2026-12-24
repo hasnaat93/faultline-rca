@@ -4,7 +4,7 @@ title: Runbook: inventory sync
 ---
 # Inventory sync
 
-Inventory-sync pulls stock levels from two supplier feeds, supplier-a and supplier-b, and writes them to the skus table. Each SKU has a sync_state (fresh or stale), a stock_level and a last_synced_at. Each feed is pulled once an hour, with the two feeds 30 minutes apart, and smaller updates run in between.
+Inventory-sync pulls stock levels from two supplier feeds, supplier-a and supplier-b, and writes them to the skus table. Each SKU has a sync_state (synced or stale), a stock_level and a last_synced_at. Each feed is pulled once an hour, with the two feeds 30 minutes apart, and smaller updates run in between.
 
 A slow feed shows up as a rising inventory_p95_ms and a growing inventory_queue_depth. The log lines say upstream timeout and name the feed. Either feed can time out now and then on a normal day. While the feed is slow, stock levels in the shop lag behind the shelves. Customers can order items that have just sold out, and pickers meet more substitutions.
 

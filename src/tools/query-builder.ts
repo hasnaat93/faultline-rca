@@ -95,6 +95,23 @@ function intIn(value: unknown, min: number, max: number, field: string): number 
   return value;
 }
 
+/**
+ * The database columns have no declared type, and SQLite never equates the text "61" with the
+ * number 61 in such a column, so a mistyped value would silently match nothing. Values are
+ * therefore bound as the column's own type: a numeric string becomes a number for a numeric
+ * column, a number becomes text for a text column, and anything else is a field-level error.
+ */
+function bindFor(table: TableName, col: string, value: string | number, field: string): string | number {
+  const numeric = TABLES[table].numeric.includes(col);
+  if (numeric) {
+    if (typeof value === 'number') return value;
+    const t = value.trim();
+    if (/^-?\d+(\.\d+)?$/.test(t)) return Number(t);
+    bad(field, `Column ${col} is numeric: the value must be a number`);
+  }
+  return typeof value === 'number' ? String(value) : value;
+}
+
 function compileWhere(table: TableName, where: unknown, allowed: string[], params: Array<string | number | null>): string {
   if (where === undefined) return '';
   if (!Array.isArray(where)) bad('where', 'Must be an array of conditions');
@@ -126,10 +143,11 @@ function compileWhere(table: TableName, where: unknown, allowed: string[], param
         bad(`${at}.value`, `A like pattern has at most ${L.likeWildcardsMax} wildcard characters (% or _)`);
       }
       parts.push(`${col} LIKE ?`);
+      params.push(value);
     } else {
       parts.push(`${col} ${COMPARE_OPS[op]} ?`);
+      params.push(bindFor(table, col, value, `${at}.value`));
     }
-    params.push(value);
   });
   return parts.length ? ` WHERE ${parts.join(' AND ')}` : '';
 }

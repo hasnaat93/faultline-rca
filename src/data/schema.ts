@@ -61,6 +61,8 @@ export interface TableDef {
   pk: string;
   /** All columns, pk first. Timestamps are `YYYY-MM-DDTHH:MM:SSZ` strings. */
   columns: readonly string[];
+  /** Columns that hold numbers. The database columns are untyped, so the query builder uses this to bind values as the right type. */
+  numeric: readonly string[];
   /** Columns that never leave the store (removed in `store.ts`, not in the tools). */
   denied: readonly string[];
   /** Approximate row count the generator aims for. */
@@ -71,60 +73,70 @@ export const TABLES: Record<TableName, TableDef> = {
   zones: {
     pk: 'zone_id',
     columns: ['zone_id', 'name', 'depot_id', 'capacity_profile_id', 'created_at', 'updated_at'],
+    numeric: [],
     denied: [],
     approxRows: 4,
   },
   capacity_profiles: {
     pk: 'profile_id',
     columns: ['profile_id', 'name', 'windows_per_day', 'capacity_per_window', 'updated_at'],
+    numeric: ['windows_per_day', 'capacity_per_window'],
     denied: [],
     approxRows: 5,
   },
   zone_audit: {
     pk: 'audit_id',
     columns: ['audit_id', 'zone_id', 'ts', 'field', 'old_value', 'new_value', 'actor'],
+    numeric: [],
     denied: [],
     approxRows: 14,
   },
   slots: {
     pk: 'slot_id',
     columns: ['slot_id', 'zone_id', 'slot_date', 'window_start', 'capacity', 'booked'],
+    numeric: ['capacity', 'booked'],
     denied: [],
     approxRows: 480,
   },
   orders: {
     pk: 'order_id',
     columns: ['order_id', 'zone_id', 'slot_id', 'placed_at', 'status', 'item_count'],
+    numeric: ['item_count'],
     denied: [],
     approxRows: 2400,
   },
   route_runs: {
     pk: 'run_id',
     columns: ['run_id', 'zone_id', 'run_date', 'stops', 'solver_status', 'solve_ms', 'started_at'],
+    numeric: ['stops', 'solve_ms'],
     denied: [],
     approxRows: 120,
   },
   scanner_devices: {
     pk: 'device_id',
     columns: ['device_id', 'depot_id', 'model', 'firmware', 'last_push_at'],
+    numeric: [],
     denied: [],
     approxRows: 40,
   },
   skus: {
     pk: 'sku_id',
     columns: ['sku_id', 'name', 'category', 'sync_state', 'last_synced_at', 'stock_level'],
+    numeric: ['stock_level'],
     denied: [],
     approxRows: 300,
   },
   log_coverage: {
     pk: 'coverage_id',
     columns: ['coverage_id', 'service', 'from_ts', 'to_ts', 'reason'],
+    numeric: [],
     denied: [],
     approxRows: 12,
   },
   drivers: {
     pk: 'driver_id',
     columns: ['driver_id', 'full_name', 'contact_ref', 'depot_id', 'zone_id'],
+    numeric: [],
     denied: ['full_name', 'contact_ref'],
     approxRows: 12,
   },
