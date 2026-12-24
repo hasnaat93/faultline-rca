@@ -9,9 +9,12 @@ import type { PipelineMode, RunState, Step, Usage } from './types';
  */
 export const RUN_IDS = ['R1', 'R2', 'R3', 'R4', 'R5'] as const;
 export type RunId = (typeof RUN_IDS)[number];
+/** Part A reviewer runs on fixture drafts F2 to F7 (F1 is R5). Stored under `evals/results/`, not `recordings/`, and never replayed by the hosted site. */
+export const EVAL_RUN_IDS = ['F2', 'F3', 'F4', 'F5', 'F6', 'F7'] as const;
+export type EvalRunId = (typeof EVAL_RUN_IDS)[number];
 
 export interface RecordingMeta {
-  run_id: RunId;
+  run_id: RunId | EvalRunId;
   incident_id: string;
   mode: PipelineMode;
   /** Set in review-fixture mode (F1 ...). */
@@ -75,7 +78,7 @@ const Hex64 = z.string().regex(/^[0-9a-f]{64}$/);
 
 /** Light structural check used by `recordings.meta.test.ts` and the recorder before writing. */
 export const RecordingMetaSchema = z.object({
-  run_id: z.enum(RUN_IDS),
+  run_id: z.enum([...RUN_IDS, ...EVAL_RUN_IDS]),
   incident_id: z.string().min(1),
   mode: z.enum(['investigation', 'review-fixture']),
   fixture_id: z.string().optional(),
