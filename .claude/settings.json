@@ -1,5 +1,20 @@
 {
   "permissions": {
     "deny": ["Edit(recordings/**)", "Write(recordings/**)", "Edit(evals/results/**)", "Write(evals/results/**)"]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/protect-traces.mjs\"",
+            "timeout": 10,
+            "statusMessage": "Checking that no recorded trace is edited"
+          }
+        ]
+      }
+    ]
   }
 }
