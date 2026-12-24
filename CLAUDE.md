@@ -8,6 +8,8 @@ Incident investigation agent over synthetic data for an invented grocer (Northfi
 - `npm test` runs Vitest. `npm run typecheck` runs `tsc --noEmit`.
 - `npm run eval:det` runs the deterministic evals (no model). `npm run eval:model` scores model runs locally.
 - `npm run record` records a model run with the `claude-code` driver. `npm run smoke` is the browser smoke test (Chrome through playwright-core).
+- `npm run scrub-check` scans `recordings/` and `evals/results/` for personal data. `npm run readme-numbers` checks the numbers in the README against commands. `.mcp.json` starts the evidence MCP server over stdio for Claude Code (run `npm run data` first).
+- `npm run record` stops at about US$4.20 on the spend ledger (it assumes each call costs the US$0.30 cap), so the total can never pass US$4.50.
 - On a machine with little memory, run installs, builds, the smoke test and the full test suite one at a time.
 
 ## Rules
