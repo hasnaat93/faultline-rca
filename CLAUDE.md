@@ -1,0 +1,19 @@
+# Faultline
+
+Incident investigation agent over synthetic data for an invented grocer (Northfield Fresh). An orchestrator queries read-only evidence tools over MCP, an independent reviewer tries to knock its draft down, and a deterministic checker verifies every citation. Portfolio project by Hasnat Ahmed. All data is synthetic. Design: `docs/plan.md`; acceptance criteria: `docs/acceptance.md`.
+
+## Commands
+
+- `npm run data` writes the generated dataset (`src/data/generated/`, gitignored). `dev`, `build`, `test` and `typecheck` run it first.
+- `npm test` runs Vitest. `npm run typecheck` runs `tsc --noEmit`.
+- `npm run eval:det` runs the deterministic evals (no model). `npm run eval:model` scores model runs locally.
+- `npm run record` records a model run with the `claude-code` driver. `npm run smoke` is the browser smoke test (Chrome through playwright-core).
+- On a machine with little memory, run installs, builds, the smoke test and the full test suite one at a time.
+
+## Rules
+
+1. The repo owns the agent loop. A driver only decides the next step; tools, validators and policy run in this repo.
+2. Recorded traces under `recordings/` and `evals/results/` are never edited by hand. `.claude/settings.json` and a hook block edits to them. Record again instead, and say how many runs were made.
+3. Public tools are read-only. There is no write tool, and the hosted site has no model and no key.
+
+Other conventions: plain `<` comparison for sorting (never `localeCompare`), so hashes match on every platform. Imports use `@/` for `src/`. Next.js here is 16.5, which differs from older versions: read `node_modules/next/dist/docs/` before changing Next code.

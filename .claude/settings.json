@@ -1,0 +1,5 @@
+{
+  "permissions": {
+    "deny": ["Edit(recordings/**)", "Write(recordings/**)", "Edit(evals/results/**)", "Write(evals/results/**)"]
+  }
+}

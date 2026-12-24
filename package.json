@@ -1,0 +1,49 @@
+{
+  "name": "faultline-rca",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Incident investigation agent over synthetic data: evidence tools over MCP, an independent reviewer and a deterministic citation checker.",
+  "license": "MIT",
+  "author": "Hasnat Ahmed",
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "data": "tsx scripts/generate-data.ts",
+    "predev": "npm run data",
+    "dev": "next dev",
+    "prebuild": "npm run data",
+    "build": "next build",
+    "start": "next start",
+    "pretypecheck": "npm run data",
+    "typecheck": "tsc --noEmit",
+    "pretest": "npm run data",
+    "test": "vitest run",
+    "eval:det": "tsx evals/run-deterministic.ts",
+    "eval:model": "tsx evals/run-model.ts",
+    "record": "tsx scripts/record.ts",
+    "smoke": "tsx scripts/smoke.ts",
+    "readme-numbers": "tsx scripts/readme-numbers.ts",
+    "scrub-check": "tsx scripts/scrub-check.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.25.0",
+    "@modelcontextprotocol/client": "2.6.0",
+    "@modelcontextprotocol/server": "2.6.0",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "axe-core": "4.14.1",
+    "playwright-core": "1.66.1",
+    "tsx": "4.23.16",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

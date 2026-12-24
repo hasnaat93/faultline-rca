@@ -1,0 +1,27 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run eval:det
+      - run: npm run readme-numbers
+      - run: npm run build
+      # The trace test inspects .next after the build, so it runs as a separate pass.
+      - run: npx vitest run tests/build.trace.test.ts
+      # Chrome is preinstalled on GitHub's ubuntu runners; playwright-core launches it with channel 'chrome'.
+      - run: npm run smoke
