@@ -143,6 +143,7 @@ export type RunState =
   | 'aborted_no_submission'
   | 'aborted_step_limit'
   | 'aborted_tool_limit'
+  | 'aborted_token_limit'
   | 'aborted_time_limit'
   | 'aborted_invalid_input'
   | 'aborted_driver_error'

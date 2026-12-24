@@ -11,7 +11,7 @@ export interface Limits {
   stepRetries: number;
   /** Consecutive invalid tool inputs before the role is aborted. */
   maxConsecutiveInvalid: number;
-  /** Cumulative input tokens, `anthropic` driver only. */
+  /** Cumulative input tokens per role run (input, cache read and cache creation), `anthropic` driver only. */
   maxInputTokens: number;
 }
 
