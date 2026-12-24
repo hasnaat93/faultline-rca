@@ -1,0 +1,19 @@
+{
+  "cap_usd": 5,
+  "hard_stop_usd": 4.5,
+  "total_usd": 0.0657,
+  "entries": [
+    {
+      "at": "2026-12-24T11:00:00Z",
+      "label": "wave 2: probe that claude accepts --system-prompt-file (tiny prompt, one call)",
+      "costUsd": 0.0149,
+      "steps": 1
+    },
+    {
+      "at": "2026-12-24T11:05:00Z",
+      "label": "wave 2: one orchestrator step through the claude-code driver, real tool specs, stand-in system prompt",
+      "costUsd": 0.0508,
+      "steps": 1
+    }
+  ]
+}
