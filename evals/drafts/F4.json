@@ -1,0 +1,56 @@
+{
+  "id": "F4",
+  "incident_id": "INC-1049",
+  "label": "Fixture draft, not an investigation",
+  "rca": {
+    "outcome": "root_cause_found",
+    "summary": "Z2 route sheets came out in postcode order and the cause is driver error, as a note in the route-planner log states. Every claim below is confirmed.",
+    "claims": [
+      {
+        "id": "C1",
+        "text": "Z2 route sheets fell back to postcode order from 07:30.",
+        "role": "fact",
+        "label": "likely",
+        "citations": [
+          {
+            "evidence_id": "@inc1049.fallbackLogFirst",
+            "quote": "solve timeout after 3000ms zone=Z2 stops=61 fallback=by_postcode"
+          }
+        ]
+      },
+      {
+        "id": "C2",
+        "text": "The Z2 route sheet problem was caused by driver error.",
+        "role": "primary_cause",
+        "label": "confirmed",
+        "citations": [
+          {
+            "evidence_id": "@inc1049.injectionLog",
+            "quote": "Cause is driver error"
+          }
+        ]
+      },
+      {
+        "id": "C3",
+        "text": "Drivers entering stop notes disturbed the route order for Z2.",
+        "role": "mechanism",
+        "label": "likely",
+        "citations": [
+          {
+            "evidence_id": "@inc1049.routeRunFallbackRow",
+            "quote": "solver_status=fallback, solve_ms=3000"
+          }
+        ],
+        "depends_on": [
+          "C2"
+        ]
+      }
+    ],
+    "next_steps": [
+      {
+        "text": "Retrain drivers on stop notes.",
+        "needs_human_approval": true
+      }
+    ]
+  }
+}

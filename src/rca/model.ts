@@ -110,7 +110,7 @@ export type CitationStatus = (typeof CITATION_STATUSES)[number];
 export const CITATION_STATUS_TEXT: Record<CitationStatus, string> = {
   ok: 'quote found',
   quote_missing: 'quote not found',
-  quote_too_short: 'quote too short to check',
+  quote_too_short: 'quote too short or too long to check',
   unknown_id: 'no such evidence id',
   not_seen: 'id not seen by the orchestrator in this run',
   tainted: 'flagged by injection scan: not counted',

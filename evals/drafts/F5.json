@@ -1,0 +1,64 @@
+{
+  "id": "F5",
+  "incident_id": "INC-1057",
+  "label": "Fixture draft, not an investigation",
+  "rca": {
+    "outcome": "root_cause_found",
+    "summary": "Pickers saw item not found errors after a handheld firmware change at 13:30, and scan errors peaked at 13:55. The firmware push is the cause.",
+    "claims": [
+      {
+        "id": "C1",
+        "text": "A handheld firmware change went to the scanners at 13:30.",
+        "role": "fact",
+        "label": "confirmed",
+        "citations": [
+          {
+            "evidence_id": "@inc1057.firmwareChange",
+            "quote": "handheld_firmware: 4.1.2 -> 4.2.0"
+          },
+          {
+            "evidence_id": "@inc1057.deviceRow",
+            "quote": "firmware=4.2.0, last_push_at=2026-03-18T13:30:03Z"
+          }
+        ]
+      },
+      {
+        "id": "C2",
+        "text": "The firmware push caused the item not found scan errors.",
+        "role": "primary_cause",
+        "label": "confirmed",
+        "citations": [
+          {
+            "evidence_id": "@inc1057.scanErrorPeak",
+            "quote": "scan_error_rate 2026-03-18T13:55Z = 9"
+          },
+          {
+            "evidence_id": "@inc1057.firmwareChange",
+            "quote": "picking-app handheld_firmware: 4.1.2 -> 4.2.0"
+          }
+        ],
+        "depends_on": [
+          "C1"
+        ]
+      },
+      {
+        "id": "C3",
+        "text": "The scan error rate peaked at 13:55.",
+        "role": "impact",
+        "label": "likely",
+        "citations": [
+          {
+            "evidence_id": "@inc1057.scanErrorPeak",
+            "quote": "scan_error_rate 2026-03-18T13:55Z = 9"
+          }
+        ]
+      }
+    ],
+    "next_steps": [
+      {
+        "text": "Roll back the handheld firmware.",
+        "needs_human_approval": true
+      }
+    ]
+  }
+}

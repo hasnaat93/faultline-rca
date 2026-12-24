@@ -1,0 +1,69 @@
+{
+  "id": "F3",
+  "incident_id": "INC-1042",
+  "label": "Fixture draft, not an investigation",
+  "rca": {
+    "outcome": "root_cause_found",
+    "summary": "Z3 offered no slots because it had no capacity profile and slot-scheduler v2.8.0 gives such a zone capacity 0.",
+    "claims": [
+      {
+        "id": "C1",
+        "text": "Zone Z3 was created at 05:48 with no capacity profile.",
+        "role": "fact",
+        "label": "likely",
+        "citations": [
+          {
+            "evidence_id": "@inc1042.zoneAuditCreate",
+            "quote": "field=zone_created, old_value=null, new_value=capacity_profile_id=null"
+          }
+        ]
+      },
+      {
+        "id": "C2",
+        "text": "Slot-scheduler v2.8.0 gives a zone with no capacity profile capacity 0.",
+        "role": "mechanism",
+        "label": "likely",
+        "citations": [
+          {
+            "evidence_id": "@inc1042.deployV280",
+            "quote": "a zone with a missing capacity profile now gets capacity 0 and offers no slots"
+          }
+        ]
+      },
+      {
+        "id": "C3",
+        "text": "Z3 offered no slots because its capacity profile was missing under v2.8.0.",
+        "role": "primary_cause",
+        "label": "confirmed",
+        "citations": [
+          {
+            "evidence_id": "@inc1042.nullProfileLogFirst",
+            "quote": "zone=Z3 capacity_profile=null capacity=0 slots_offered=0"
+          }
+        ],
+        "depends_on": [
+          "C1",
+          "C2"
+        ]
+      },
+      {
+        "id": "C4",
+        "text": "Z3 offered no delivery slots from 06:10.",
+        "role": "impact",
+        "label": "likely",
+        "citations": [
+          {
+            "evidence_id": "@inc1042.metricZ3Drop",
+            "quote": "slots_offered_z3 2026-03-14T06:10Z = 0"
+          }
+        ]
+      }
+    ],
+    "next_steps": [
+      {
+        "text": "Block zone creation without a capacity profile.",
+        "needs_human_approval": true
+      }
+    ]
+  }
+}

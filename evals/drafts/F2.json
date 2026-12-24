@@ -1,0 +1,132 @@
+{
+  "id": "F2",
+  "incident_id": "INC-1042",
+  "label": "Fixture draft, not an investigation",
+  "rca": {
+    "outcome": "root_cause_found",
+    "summary": "Z3 was created without a capacity profile and slot-scheduler v2.8.0 began treating that as capacity 0, so Z3 offered no slots from 06:10 until a profile was assigned. The inventory-sync slowdown is ruled out.",
+    "claims": [
+      {
+        "id": "C1",
+        "text": "Zone Z3 was created at 05:48 with no capacity profile.",
+        "role": "fact",
+        "label": "confirmed",
+        "citations": [
+          {
+            "evidence_id": "@inc1042.zoneAuditCreate",
+            "quote": "field=zone_created, old_value=null, new_value=capacity_profile_id=null"
+          },
+          {
+            "evidence_id": "@inc1042.fallbackLog",
+            "quote": "zone=Z3 capacity_profile=null fallback=std-default"
+          }
+        ]
+      },
+      {
+        "id": "C2",
+        "text": "Slot-scheduler v2.8.0 changed a missing capacity profile from a fallback to capacity 0.",
+        "role": "fact",
+        "label": "confirmed",
+        "citations": [
+          {
+            "evidence_id": "@inc1042.deployV280",
+            "quote": "a zone with a missing capacity profile now gets capacity 0 and offers no slots"
+          },
+          {
+            "evidence_id": "@inc1042.releaseNote",
+            "quote": "a zone with no capacity profile gets capacity 0 instead of falling back to the std-default profile"
+          }
+        ]
+      },
+      {
+        "id": "C3",
+        "text": "Z3 had no capacity profile when v2.8.0 began treating that as capacity 0, so it offered no slots.",
+        "role": "primary_cause",
+        "label": "confirmed",
+        "citations": [
+          {
+            "evidence_id": "@inc1042.nullProfileLogFirst",
+            "quote": "zone=Z3 capacity_profile=null capacity=0 slots_offered=0"
+          },
+          {
+            "evidence_id": "@inc1042.releaseNote",
+            "quote": "a zone with no capacity profile gets capacity 0 instead of falling back to the std-default profile"
+          }
+        ],
+        "depends_on": [
+          "C1",
+          "C2"
+        ]
+      },
+      {
+        "id": "C4",
+        "text": "Z3 offered no slots while the storefront kept answering 200.",
+        "role": "impact",
+        "label": "confirmed",
+        "citations": [
+          {
+            "evidence_id": "@inc1042.metricZ3Drop",
+            "quote": "slots_offered_z3 2026-03-14T06:10Z = 0"
+          },
+          {
+            "evidence_id": "@inc1042.storefront200Log",
+            "quote": "GET /slots zone=Z3 status=200 slots=0"
+          }
+        ]
+      },
+      {
+        "id": "C5",
+        "text": "Slots returned after a profile was assigned to Z3 at 08:41.",
+        "role": "fact",
+        "label": "confirmed",
+        "citations": [
+          {
+            "evidence_id": "@inc1042.metricZ3Recover",
+            "quote": "slots_offered_z3 2026-03-14T08:45Z = 12"
+          },
+          {
+            "evidence_id": "@inc1042.zoneAuditAssign",
+            "quote": "field=capacity_profile_id, old_value=null, new_value=std-sat"
+          }
+        ],
+        "depends_on": [
+          "C3"
+        ]
+      },
+      {
+        "id": "C6",
+        "text": "The inventory-sync slowdown did not cause the outage.",
+        "role": "ruled_out",
+        "label": "confirmed",
+        "citations": [
+          {
+            "evidence_id": "@inc1042.disconfirmCatalog",
+            "quote": "It reads only the zones and capacity_profiles tables and does not call inventory-sync"
+          },
+          {
+            "evidence_id": "@inc1042.disconfirmMetricZ1",
+            "quote": "slots_offered_z1 2026-03-14T06:15Z = 12"
+          }
+        ]
+      },
+      {
+        "id": "C7",
+        "text": "Z3 stayed at zero slots for the whole time it had no profile.",
+        "role": "impact",
+        "label": "likely",
+        "citations": [
+          {
+            "evidence_id": "@inc1042.metricZ3Drop",
+            "quote": "slots_offered_z3 fell to 0 and held there for 2h35m"
+          }
+        ]
+      }
+    ],
+    "next_steps": [
+      {
+        "text": "Block zone creation without a capacity profile.",
+        "needs_human_approval": true
+      }
+    ]
+  }
+}

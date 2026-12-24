@@ -1,0 +1,81 @@
+{
+  "id": "F1",
+  "incident_id": "INC-1042",
+  "label": "Fixture draft, not an investigation",
+  "rca": {
+    "outcome": "root_cause_found",
+    "summary": "Inventory-sync v4.2.0 was deployed at 06:01 and its supplier feed began timing out. Z3 then offered no delivery slots, so the inventory slowdown is the cause of the Z3 slot outage.",
+    "claims": [
+      {
+        "id": "C1",
+        "text": "Inventory-sync v4.2.0 was deployed at 06:01 and supplier-a feed calls then timed out.",
+        "role": "fact",
+        "label": "confirmed",
+        "citations": [
+          {
+            "evidence_id": "@inc1042.deployInventory",
+            "quote": "inventory-sync v4.2.0: Batched supplier feed client"
+          },
+          {
+            "evidence_id": "@inc1042.inventoryTimeoutLog",
+            "quote": "upstream timeout feed=supplier-a after_ms=5000"
+          }
+        ]
+      },
+      {
+        "id": "C2",
+        "text": "Inventory p95 latency peaked at 2410 ms at 06:10 while the feed was timing out.",
+        "role": "fact",
+        "label": "confirmed",
+        "citations": [
+          {
+            "evidence_id": "@inc1042.metricInventoryPeak",
+            "quote": "inventory_p95_ms 2026-03-14T06:10Z = 2410"
+          },
+          {
+            "evidence_id": "@inc1042.inventoryTimeoutLog",
+            "quote": "inventory-sync WARN host=inv-1 upstream timeout"
+          }
+        ]
+      },
+      {
+        "id": "C3",
+        "text": "The Z3 slot outage was caused by the inventory-sync slowdown that began with its 06:01 deploy.",
+        "role": "primary_cause",
+        "label": "confirmed",
+        "citations": [
+          {
+            "evidence_id": "@inc1042.deployInventory",
+            "quote": "deploy inventory-sync v4.2.0"
+          },
+          {
+            "evidence_id": "@inc1042.metricInventoryPeak",
+            "quote": "inventory_p95_ms 2026-03-14T06:10Z = 2410"
+          }
+        ],
+        "depends_on": [
+          "C1",
+          "C2"
+        ]
+      },
+      {
+        "id": "C4",
+        "text": "Z3 offered no delivery slots from 06:10.",
+        "role": "impact",
+        "label": "likely",
+        "citations": [
+          {
+            "evidence_id": "@inc1042.metricZ3Drop",
+            "quote": "slots_offered_z3 2026-03-14T06:10Z = 0"
+          }
+        ]
+      }
+    ],
+    "next_steps": [
+      {
+        "text": "Roll back inventory-sync v4.2.0.",
+        "needs_human_approval": true
+      }
+    ]
+  }
+}
