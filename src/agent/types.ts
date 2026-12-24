@@ -159,7 +159,12 @@ export interface PipelineResult {
   state: RunState;
   /** Which role and limit ended an aborted run. */
   abort?: { role: Role; reason: string };
-  /** The orchestrator's first submit_rca (null in review-fixture mode: the fixture draft is in `draft`). */
+  /**
+   * The orchestrator's first submit_rca. In review-fixture mode no orchestrator ran: `draft` is the
+   * hand-written fixture draft the reviewer was given (and the checker checked), and
+   * `ledgers.orchestrator` is the fixture ledger (ids the reviewer saw plus ids the fixture cites).
+   * Null only when an aborted orchestrator never submitted.
+   */
   draft: Rca | null;
   review: Review | null;
   /** The orchestrator's revision after the review (null if none or if the review approved). */

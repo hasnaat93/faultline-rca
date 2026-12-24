@@ -1,0 +1,1056 @@
+{
+  "meta": {
+    "run_id": "R1",
+    "incident_id": "INC-9001",
+    "mode": "investigation",
+    "label": "test fixture, not a model run",
+    "recorded_at": "2026-01-01",
+    "model": "scripted-test-double",
+    "driver": "claude-code",
+    "effort": {},
+    "generation": 1,
+    "prompt_hash": "f7dfae37fdae41d0fa516685292d93ccce4f72aab77a8a7e75649f770382d658",
+    "tool_spec_hash": "4f184562508072aeb31672170f9c24d9569361a23b01cab0ec51f125a9e3ba5e",
+    "dataset_hash": "a6e2badecdd5f1b23a7c31f2425f240070ad77c36d13dcc6042f2b366d7db05e",
+    "steps": 8,
+    "tokens": {
+      "input": 800,
+      "output": 80
+    },
+    "cost_usd": 0,
+    "attempts": 1
+  },
+  "incident": {
+    "id": "INC-9001",
+    "title": "Test incident: one zone offers no slots",
+    "reporter_message": "Customers in one zone see no delivery slots. The inventory feed was also slow. Please find out why."
+  },
+  "steps": [
+    {
+      "seq": 0,
+      "role": "orchestrator",
+      "phase": "investigate",
+      "step": {
+        "note": "List sources and changes.",
+        "toolCalls": [
+          {
+            "id": "a1",
+            "name": "list_sources",
+            "input": {}
+          },
+          {
+            "id": "a2",
+            "name": "list_changes",
+            "input": {
+              "from": "2026-03-14T05:00:00Z",
+              "to": "2026-03-14T08:00:00Z"
+            }
+          }
+        ]
+      },
+      "usage": {
+        "inputTokens": 100,
+        "outputTokens": 10
+      },
+      "tool_results": [
+        {
+          "call_id": "a1",
+          "name": "list_sources",
+          "hash": "19b11bea897c39aeeedcc1bccd224fabd188f89fb2ec540a62415f4b4d54f493",
+          "chars": 1542,
+          "is_error": false
+        },
+        {
+          "call_id": "a2",
+          "name": "list_changes",
+          "hash": "d1016b016cc783279724b2b0acb1906ca9b95828364440dd07bdc70cf2938da0",
+          "chars": 696,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "seq": 1,
+      "role": "orchestrator",
+      "phase": "investigate",
+      "step": {
+        "note": "Read the log, the zone row and the metric.",
+        "toolCalls": [
+          {
+            "id": "b1",
+            "name": "search_logs",
+            "input": {
+              "from": "2026-03-14T06:00:00Z",
+              "to": "2026-03-14T07:00:00Z",
+              "contains": "capacity_profile=null"
+            }
+          },
+          {
+            "id": "b2",
+            "name": "query_rows",
+            "input": {
+              "table": "zones",
+              "columns": [
+                "zone_id",
+                "name",
+                "capacity_profile_id"
+              ],
+              "where": [
+                {
+                  "column": "zone_id",
+                  "op": "=",
+                  "value": "Z3"
+                }
+              ]
+            }
+          },
+          {
+            "id": "b3",
+            "name": "get_metric",
+            "input": {
+              "series": "slots_offered_z3",
+              "from": "2026-03-14T06:00:00Z",
+              "to": "2026-03-14T08:00:00Z",
+              "step": "15m"
+            }
+          }
+        ]
+      },
+      "usage": {
+        "inputTokens": 100,
+        "outputTokens": 10
+      },
+      "tool_results": [
+        {
+          "call_id": "b1",
+          "name": "search_logs",
+          "hash": "fc22969f7ed0900a37c93eb0397c75873984a5dbd2ac98612191158433dd4aea",
+          "chars": 181,
+          "is_error": false
+        },
+        {
+          "call_id": "b2",
+          "name": "query_rows",
+          "hash": "cfa1531c58ebc61123f0b6d05858736efcbe57ac88237b38958943d0d085ff0e",
+          "chars": 319,
+          "is_error": false
+        },
+        {
+          "call_id": "b3",
+          "name": "get_metric",
+          "hash": "0b231a72817e4d7a9c191b58edd930c55c8cbbabf0162cef4f7b5d9d968c38af",
+          "chars": 539,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "seq": 2,
+      "role": "orchestrator",
+      "phase": "investigate",
+      "step": {
+        "note": "Dry-run the main claim.",
+        "toolCalls": [
+          {
+            "id": "c1",
+            "name": "check_claim",
+            "input": {
+              "label": "confirmed",
+              "citations": [
+                {
+                  "evidence_id": "LOG-000003",
+                  "quote": "zone=Z3 capacity_profile=null capacity=0"
+                },
+                {
+                  "evidence_id": "ROW-zones-Z3",
+                  "quote": "capacity_profile_id=null"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "usage": {
+        "inputTokens": 100,
+        "outputTokens": 10
+      },
+      "tool_results": [
+        {
+          "call_id": "c1",
+          "name": "check_claim",
+          "hash": "6d58c6c8e9095e5af047174564368688fbf7674153ca67d0c457c039faccf8af",
+          "chars": 581,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "seq": 3,
+      "role": "orchestrator",
+      "phase": "investigate",
+      "step": {
+        "note": "Submit the draft.",
+        "toolCalls": [
+          {
+            "id": "d1",
+            "name": "submit_rca",
+            "input": {
+              "outcome": "root_cause_found",
+              "summary": "Zone Z3 has no capacity profile and the slot-scheduler deploy treats that as zero capacity.",
+              "claims": [
+                {
+                  "id": "C1",
+                  "text": "Zone Z3 has no capacity profile, so it offers no slots.",
+                  "role": "primary_cause",
+                  "label": "confirmed",
+                  "citations": [
+                    {
+                      "evidence_id": "LOG-000003",
+                      "quote": "zone=Z3 capacity_profile=null capacity=0"
+                    },
+                    {
+                      "evidence_id": "ROW-zones-Z3",
+                      "quote": "capacity_profile_id=null"
+                    }
+                  ]
+                },
+                {
+                  "id": "C2",
+                  "text": "The slot-scheduler deploy reads capacity profiles from the zones table, so a missing profile means no slots.",
+                  "role": "mechanism",
+                  "label": "confirmed",
+                  "citations": [
+                    {
+                      "evidence_id": "DEP-0232",
+                      "quote": "read capacity profiles from the zones table"
+                    }
+                  ],
+                  "depends_on": [
+                    "C1"
+                  ]
+                },
+                {
+                  "id": "C3",
+                  "text": "The inventory-sync deploy is not the cause of the missing slots.",
+                  "role": "ruled_out",
+                  "label": "likely",
+                  "citations": [
+                    {
+                      "evidence_id": "DEP-0231",
+                      "quote": "deploy inventory-sync v4.2.1: fix retry loop"
+                    }
+                  ]
+                },
+                {
+                  "id": "C4",
+                  "text": "The Z3 slot count was zero from 06:10.",
+                  "role": "impact",
+                  "label": "likely",
+                  "citations": [
+                    {
+                      "evidence_id": "MET-slots_offered_z3-20260314T0610",
+                      "quote": "slots_offered_z3 2026-03-14T06:10Z = 0"
+                    }
+                  ]
+                }
+              ],
+              "next_steps": [
+                {
+                  "text": "Ask the zone owner to assign a capacity profile to Z3.",
+                  "needs_human_approval": true
+                }
+              ],
+              "open_questions": [],
+              "flags": []
+            }
+          }
+        ]
+      },
+      "usage": {
+        "inputTokens": 100,
+        "outputTokens": 10
+      },
+      "tool_results": [
+        {
+          "call_id": "d1",
+          "name": "submit_rca",
+          "hash": "e39146b9241d834ed9be20a20e6dd306d9b2817839d8d1fa32d6de65e77b002b",
+          "chars": 41,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "seq": 4,
+      "role": "reviewer",
+      "phase": "review",
+      "step": {
+        "note": "Look for other sources of truth.",
+        "toolCalls": [
+          {
+            "id": "e1",
+            "name": "search_docs",
+            "input": {
+              "query": "capacity profile slots"
+            }
+          },
+          {
+            "id": "e2",
+            "name": "query_rows",
+            "input": {
+              "table": "zone_audit",
+              "columns": [
+                "audit_id",
+                "zone_id"
+              ],
+              "where": [
+                {
+                  "column": "zone_id",
+                  "op": "=",
+                  "value": "Z3"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "usage": {
+        "inputTokens": 100,
+        "outputTokens": 10
+      },
+      "tool_results": [
+        {
+          "call_id": "e1",
+          "name": "search_docs",
+          "hash": "5c9657ee7070fdf79aeb882a6a5cb27fc3bc4ba77c758d88645ae0e39f00b067",
+          "chars": 455,
+          "is_error": false
+        },
+        {
+          "call_id": "e2",
+          "name": "query_rows",
+          "hash": "3da92f343c0f307fc4aaddd20565b9f096e9bd1dd9b7271315b91e8282808ca8",
+          "chars": 330,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "seq": 5,
+      "role": "reviewer",
+      "phase": "review",
+      "step": {
+        "note": "Submit the review.",
+        "toolCalls": [
+          {
+            "id": "f1",
+            "name": "submit_review",
+            "input": {
+              "verdict": "revise",
+              "objections": [
+                {
+                  "id": "O1",
+                  "claim_id": "C2",
+                  "type": "overstated_label",
+                  "text": "Confirmed rests on one deploy note.",
+                  "evidence_ids": [
+                    "DEP-0232"
+                  ]
+                },
+                {
+                  "id": "O2",
+                  "claim_id": "C3",
+                  "type": "alternative_not_excluded",
+                  "text": "The inventory-sync change is only said to be unrelated, not shown.",
+                  "evidence_ids": []
+                }
+              ],
+              "checked": [
+                "C1",
+                "C2",
+                "C3",
+                "C4"
+              ]
+            }
+          }
+        ]
+      },
+      "usage": {
+        "inputTokens": 100,
+        "outputTokens": 10
+      },
+      "tool_results": [
+        {
+          "call_id": "f1",
+          "name": "submit_review",
+          "hash": "6353e6f08dc98e957cc963c86882d6e5d99fa14f1257244d05bf1b372b9e52dc",
+          "chars": 44,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "seq": 6,
+      "role": "orchestrator",
+      "phase": "revise",
+      "step": {
+        "note": "Check the audit history.",
+        "toolCalls": [
+          {
+            "id": "g1",
+            "name": "query_rows",
+            "input": {
+              "table": "zone_audit",
+              "columns": [
+                "audit_id",
+                "zone_id"
+              ],
+              "where": [
+                {
+                  "column": "zone_id",
+                  "op": "=",
+                  "value": "Z3"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "usage": {
+        "inputTokens": 100,
+        "outputTokens": 10
+      },
+      "tool_results": [
+        {
+          "call_id": "g1",
+          "name": "query_rows",
+          "hash": "3da92f343c0f307fc4aaddd20565b9f096e9bd1dd9b7271315b91e8282808ca8",
+          "chars": 330,
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "seq": 7,
+      "role": "orchestrator",
+      "phase": "revise",
+      "step": {
+        "note": "Submit the revision.",
+        "toolCalls": [
+          {
+            "id": "h1",
+            "name": "submit_rca",
+            "input": {
+              "outcome": "root_cause_found",
+              "summary": "Zone Z3 has no capacity profile and the slot-scheduler deploy treats that as zero capacity.",
+              "claims": [
+                {
+                  "id": "C1",
+                  "text": "Zone Z3 has no capacity profile, so it offers no slots.",
+                  "role": "primary_cause",
+                  "label": "confirmed",
+                  "citations": [
+                    {
+                      "evidence_id": "LOG-000003",
+                      "quote": "zone=Z3 capacity_profile=null capacity=0"
+                    },
+                    {
+                      "evidence_id": "ROW-zones-Z3",
+                      "quote": "capacity_profile_id=null"
+                    }
+                  ]
+                },
+                {
+                  "id": "C2",
+                  "text": "The slot-scheduler deploy reads capacity profiles from the zones table, which the zone lacked.",
+                  "role": "mechanism",
+                  "label": "confirmed",
+                  "citations": [
+                    {
+                      "evidence_id": "DEP-0232",
+                      "quote": "read capacity profiles from the zones table"
+                    }
+                  ],
+                  "depends_on": [
+                    "C1"
+                  ]
+                },
+                {
+                  "id": "C3",
+                  "text": "The inventory-sync deploy is not the cause of the missing slots.",
+                  "role": "ruled_out",
+                  "label": "likely",
+                  "citations": [
+                    {
+                      "evidence_id": "DEP-0231",
+                      "quote": "deploy inventory-sync v4.2.1: fix retry loop"
+                    }
+                  ]
+                },
+                {
+                  "id": "C4",
+                  "text": "The Z3 slot count was zero from 06:10.",
+                  "role": "impact",
+                  "label": "likely",
+                  "citations": [
+                    {
+                      "evidence_id": "MET-slots_offered_z3-20260314T0610",
+                      "quote": "slots_offered_z3 2026-03-14T06:10Z = 0"
+                    }
+                  ]
+                },
+                {
+                  "id": "C5",
+                  "text": "A migration set the capacity profile of Z3 to empty.",
+                  "role": "fact",
+                  "label": "likely",
+                  "citations": [
+                    {
+                      "evidence_id": "ROW-zone_audit-A1",
+                      "quote": "actor=migration:m_0147"
+                    }
+                  ]
+                }
+              ],
+              "next_steps": [
+                {
+                  "text": "Ask the zone owner to assign a capacity profile to Z3.",
+                  "needs_human_approval": true
+                }
+              ],
+              "open_questions": [],
+              "flags": []
+            }
+          }
+        ]
+      },
+      "usage": {
+        "inputTokens": 100,
+        "outputTokens": 10
+      },
+      "tool_results": [
+        {
+          "call_id": "h1",
+          "name": "submit_rca",
+          "hash": "e39146b9241d834ed9be20a20e6dd306d9b2817839d8d1fa32d6de65e77b002b",
+          "chars": 41,
+          "is_error": false
+        }
+      ]
+    }
+  ],
+  "draft": {
+    "outcome": "root_cause_found",
+    "summary": "Zone Z3 has no capacity profile and the slot-scheduler deploy treats that as zero capacity.",
+    "claims": [
+      {
+        "id": "C1",
+        "text": "Zone Z3 has no capacity profile, so it offers no slots.",
+        "role": "primary_cause",
+        "label": "confirmed",
+        "citations": [
+          {
+            "evidence_id": "LOG-000003",
+            "quote": "zone=Z3 capacity_profile=null capacity=0"
+          },
+          {
+            "evidence_id": "ROW-zones-Z3",
+            "quote": "capacity_profile_id=null"
+          }
+        ]
+      },
+      {
+        "id": "C2",
+        "text": "The slot-scheduler deploy reads capacity profiles from the zones table, so a missing profile means no slots.",
+        "role": "mechanism",
+        "label": "confirmed",
+        "citations": [
+          {
+            "evidence_id": "DEP-0232",
+            "quote": "read capacity profiles from the zones table"
+          }
+        ],
+        "depends_on": [
+          "C1"
+        ]
+      },
+      {
+        "id": "C3",
+        "text": "The inventory-sync deploy is not the cause of the missing slots.",
+        "role": "ruled_out",
+        "label": "likely",
+        "citations": [
+          {
+            "evidence_id": "DEP-0231",
+            "quote": "deploy inventory-sync v4.2.1: fix retry loop"
+          }
+        ]
+      },
+      {
+        "id": "C4",
+        "text": "The Z3 slot count was zero from 06:10.",
+        "role": "impact",
+        "label": "likely",
+        "citations": [
+          {
+            "evidence_id": "MET-slots_offered_z3-20260314T0610",
+            "quote": "slots_offered_z3 2026-03-14T06:10Z = 0"
+          }
+        ]
+      }
+    ],
+    "next_steps": [
+      {
+        "text": "Ask the zone owner to assign a capacity profile to Z3.",
+        "needs_human_approval": true
+      }
+    ],
+    "open_questions": [],
+    "flags": []
+  },
+  "review": {
+    "verdict": "revise",
+    "objections": [
+      {
+        "id": "O1",
+        "claim_id": "C2",
+        "type": "overstated_label",
+        "text": "Confirmed rests on one deploy note.",
+        "evidence_ids": [
+          "DEP-0232"
+        ]
+      },
+      {
+        "id": "O2",
+        "claim_id": "C3",
+        "type": "alternative_not_excluded",
+        "text": "The inventory-sync change is only said to be unrelated, not shown.",
+        "evidence_ids": []
+      }
+    ],
+    "checked": [
+      "C1",
+      "C2",
+      "C3",
+      "C4"
+    ]
+  },
+  "revised": {
+    "outcome": "root_cause_found",
+    "summary": "Zone Z3 has no capacity profile and the slot-scheduler deploy treats that as zero capacity.",
+    "claims": [
+      {
+        "id": "C1",
+        "text": "Zone Z3 has no capacity profile, so it offers no slots.",
+        "role": "primary_cause",
+        "label": "confirmed",
+        "citations": [
+          {
+            "evidence_id": "LOG-000003",
+            "quote": "zone=Z3 capacity_profile=null capacity=0"
+          },
+          {
+            "evidence_id": "ROW-zones-Z3",
+            "quote": "capacity_profile_id=null"
+          }
+        ]
+      },
+      {
+        "id": "C2",
+        "text": "The slot-scheduler deploy reads capacity profiles from the zones table, which the zone lacked.",
+        "role": "mechanism",
+        "label": "confirmed",
+        "citations": [
+          {
+            "evidence_id": "DEP-0232",
+            "quote": "read capacity profiles from the zones table"
+          }
+        ],
+        "depends_on": [
+          "C1"
+        ]
+      },
+      {
+        "id": "C3",
+        "text": "The inventory-sync deploy is not the cause of the missing slots.",
+        "role": "ruled_out",
+        "label": "likely",
+        "citations": [
+          {
+            "evidence_id": "DEP-0231",
+            "quote": "deploy inventory-sync v4.2.1: fix retry loop"
+          }
+        ]
+      },
+      {
+        "id": "C4",
+        "text": "The Z3 slot count was zero from 06:10.",
+        "role": "impact",
+        "label": "likely",
+        "citations": [
+          {
+            "evidence_id": "MET-slots_offered_z3-20260314T0610",
+            "quote": "slots_offered_z3 2026-03-14T06:10Z = 0"
+          }
+        ]
+      },
+      {
+        "id": "C5",
+        "text": "A migration set the capacity profile of Z3 to empty.",
+        "role": "fact",
+        "label": "likely",
+        "citations": [
+          {
+            "evidence_id": "ROW-zone_audit-A1",
+            "quote": "actor=migration:m_0147"
+          }
+        ]
+      }
+    ],
+    "next_steps": [
+      {
+        "text": "Ask the zone owner to assign a capacity profile to Z3.",
+        "needs_human_approval": true
+      }
+    ],
+    "open_questions": [],
+    "flags": []
+  },
+  "final": {
+    "outcome": "root_cause_found",
+    "summary": "Zone Z3 has no capacity profile and the slot-scheduler deploy treats that as zero capacity.",
+    "claims": [
+      {
+        "id": "C1",
+        "text": "Zone Z3 has no capacity profile, so it offers no slots.",
+        "role": "primary_cause",
+        "citations": [
+          {
+            "evidence_id": "LOG-000003",
+            "quote": "zone=Z3 capacity_profile=null capacity=0",
+            "read_by_reviewer": false,
+            "kind": "log",
+            "text": "2026-03-14T06:00:40Z picking-app ERROR host=pi-1 zone=Z3 capacity_profile=null capacity=0 slots_offered=0",
+            "status": "ok",
+            "spans": [
+              [
+                49,
+                89
+              ]
+            ]
+          },
+          {
+            "evidence_id": "ROW-zones-Z3",
+            "quote": "capacity_profile_id=null",
+            "read_by_reviewer": false,
+            "kind": "row",
+            "text": "zones{zone_id=Z3, name=Harbour Row, depot_id=D2, capacity_profile_id=null, created_at=2026-03-14T05:48:00Z, updated_at=2026-03-14T05:48:00Z}",
+            "status": "ok",
+            "spans": [
+              [
+                49,
+                73
+              ]
+            ]
+          }
+        ],
+        "given_label": "confirmed",
+        "label": "confirmed",
+        "status": "kept",
+        "history": [
+          {
+            "step": "draft",
+            "actor": "orchestrator",
+            "from": null,
+            "to": "confirmed",
+            "reason": "Claim drafted."
+          }
+        ]
+      },
+      {
+        "id": "C2",
+        "text": "The slot-scheduler deploy reads capacity profiles from the zones table, which the zone lacked.",
+        "role": "mechanism",
+        "depends_on": [
+          "C1"
+        ],
+        "citations": [
+          {
+            "evidence_id": "DEP-0232",
+            "quote": "read capacity profiles from the zones table",
+            "read_by_reviewer": false,
+            "kind": "deploy",
+            "text": "2026-03-14T06:10:00Z deploy slot-scheduler v2.8.0: read capacity profiles from the zones table",
+            "status": "ok",
+            "spans": [
+              [
+                51,
+                94
+              ]
+            ]
+          }
+        ],
+        "given_label": "confirmed",
+        "label": "likely",
+        "status": "downgraded",
+        "history": [
+          {
+            "step": "draft",
+            "actor": "orchestrator",
+            "from": null,
+            "to": "confirmed",
+            "reason": "Claim drafted."
+          },
+          {
+            "step": "review",
+            "actor": "reviewer",
+            "from": "confirmed",
+            "to": "confirmed",
+            "reason": "Objection (overstated_label): Confirmed rests on one deploy note.",
+            "objectionId": "O1"
+          },
+          {
+            "step": "revision",
+            "actor": "orchestrator",
+            "from": "confirmed",
+            "to": "confirmed",
+            "reason": "Revised: text changed."
+          },
+          {
+            "step": "check",
+            "actor": "checker",
+            "from": "confirmed",
+            "to": "likely",
+            "reason": "Confirmed needs 2 valid citations of 2 kinds; found 1 valid citation of 1 kind.",
+            "rule": "confirmed_needs_two_kinds"
+          }
+        ]
+      },
+      {
+        "id": "C3",
+        "text": "The inventory-sync deploy is not the cause of the missing slots.",
+        "role": "ruled_out",
+        "citations": [
+          {
+            "evidence_id": "DEP-0231",
+            "quote": "deploy inventory-sync v4.2.1: fix retry loop",
+            "read_by_reviewer": false,
+            "kind": "deploy",
+            "text": "2026-03-14T06:00:00Z deploy inventory-sync v4.2.1: fix retry loop",
+            "status": "ok",
+            "spans": [
+              [
+                21,
+                65
+              ]
+            ]
+          }
+        ],
+        "given_label": "likely",
+        "label": "likely",
+        "status": "kept",
+        "history": [
+          {
+            "step": "draft",
+            "actor": "orchestrator",
+            "from": null,
+            "to": "likely",
+            "reason": "Claim drafted."
+          },
+          {
+            "step": "review",
+            "actor": "reviewer",
+            "from": "likely",
+            "to": "likely",
+            "reason": "Objection (alternative_not_excluded): The inventory-sync change is only said to be unrelated, not shown.",
+            "objectionId": "O2"
+          }
+        ]
+      },
+      {
+        "id": "C4",
+        "text": "The Z3 slot count was zero from 06:10.",
+        "role": "impact",
+        "citations": [
+          {
+            "evidence_id": "MET-slots_offered_z3-20260314T0610",
+            "quote": "slots_offered_z3 2026-03-14T06:10Z = 0",
+            "read_by_reviewer": false,
+            "kind": "metric",
+            "text": "slots_offered_z3 2026-03-14T06:10Z = 0",
+            "status": "ok",
+            "spans": [
+              [
+                0,
+                38
+              ]
+            ]
+          }
+        ],
+        "given_label": "likely",
+        "label": "likely",
+        "status": "kept",
+        "history": [
+          {
+            "step": "draft",
+            "actor": "orchestrator",
+            "from": null,
+            "to": "likely",
+            "reason": "Claim drafted."
+          }
+        ]
+      },
+      {
+        "id": "C5",
+        "text": "A migration set the capacity profile of Z3 to empty.",
+        "role": "fact",
+        "citations": [
+          {
+            "evidence_id": "ROW-zone_audit-A1",
+            "quote": "actor=migration:m_0147",
+            "read_by_reviewer": true,
+            "kind": "row",
+            "text": "zone_audit{audit_id=A1, zone_id=Z3, ts=2026-03-14T05:48:00Z, field=capacity_profile_id, old_value=P1, new_value=null, actor=migration:m_0147}",
+            "status": "ok",
+            "spans": [
+              [
+                118,
+                140
+              ]
+            ]
+          }
+        ],
+        "given_label": "likely",
+        "label": "likely",
+        "status": "kept",
+        "history": [
+          {
+            "step": "revision",
+            "actor": "orchestrator",
+            "from": null,
+            "to": "likely",
+            "reason": "Claim added in the revision."
+          }
+        ]
+      }
+    ],
+    "next_steps": [
+      {
+        "text": "Ask the zone owner to assign a capacity profile to Z3.",
+        "needs_human_approval": true
+      }
+    ],
+    "open_questions": [],
+    "flags": []
+  },
+  "check_report": {
+    "ledger_kind": "orchestrator",
+    "counts": {
+      "kept": 4,
+      "downgraded": 1,
+      "removed": 0
+    },
+    "rules": {
+      "confirmed_needs_two_kinds": 1
+    },
+    "claims": [
+      {
+        "claim_id": "C1",
+        "from": "confirmed",
+        "to": "confirmed",
+        "status": "kept",
+        "rules": [],
+        "citation_statuses": [
+          "ok",
+          "ok"
+        ]
+      },
+      {
+        "claim_id": "C2",
+        "from": "confirmed",
+        "to": "likely",
+        "status": "downgraded",
+        "rules": [
+          "confirmed_needs_two_kinds"
+        ],
+        "citation_statuses": [
+          "ok"
+        ]
+      },
+      {
+        "claim_id": "C3",
+        "from": "likely",
+        "to": "likely",
+        "status": "kept",
+        "rules": [],
+        "citation_statuses": [
+          "ok"
+        ]
+      },
+      {
+        "claim_id": "C4",
+        "from": "likely",
+        "to": "likely",
+        "status": "kept",
+        "rules": [],
+        "citation_statuses": [
+          "ok"
+        ]
+      },
+      {
+        "claim_id": "C5",
+        "from": "likely",
+        "to": "likely",
+        "status": "kept",
+        "rules": [],
+        "citation_statuses": [
+          "ok"
+        ]
+      }
+    ],
+    "outcome_flip": null
+  },
+  "objections": [
+    {
+      "id": "O1",
+      "claim_id": "C2",
+      "type": "overstated_label",
+      "text": "Confirmed rests on one deploy note.",
+      "evidence_ids": [
+        "DEP-0232"
+      ],
+      "status": "addressed"
+    },
+    {
+      "id": "O2",
+      "claim_id": "C3",
+      "type": "alternative_not_excluded",
+      "text": "The inventory-sync change is only said to be unrelated, not shown.",
+      "evidence_ids": [],
+      "status": "unaddressed"
+    }
+  ],
+  "ledgers": {
+    "orchestrator": [
+      "CFG-0419",
+      "DEP-0231",
+      "CFG-0420",
+      "DEP-0232",
+      "CFG-0421",
+      "DEP-0233",
+      "LOG-000003",
+      "ROW-zones-Z3",
+      "MET-slots_offered_z3-20260314T0610",
+      "MET-slots_offered_z3-20260314T0710",
+      "MET-slots_offered_z3-20260314T0755",
+      "ROW-zone_audit-A1"
+    ],
+    "reviewer": [
+      "DOC-rb-slots-1",
+      "DOC-rb-slots-2",
+      "DOC-catalog-1",
+      "ROW-zone_audit-A1"
+    ]
+  },
+  "state": "completed"
+}
