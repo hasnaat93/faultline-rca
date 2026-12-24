@@ -47,7 +47,7 @@ export const EVIDENCE_TOOLS: readonly EvidenceToolDef[] = [
   {
     name: 'search_logs',
     cls: 'read',
-    description: `Search log lines in a time window (at most 6 hours). Optional service, minimum level (default INFO), case-insensitive substring \`contains\`. At most 20 lines. Output is capped at 6000 characters; if truncated, continue with \`next_from\`. ${UNTRUSTED}`,
+    description: `Search log lines in a time window (at most 6 hours). Optional service, minimum level (default INFO), case-insensitive substring \`contains\`. At most 20 lines. Output is capped at 6000 characters; if truncated, continue with \`next_from\`: set \`from\` to it when order is asc, \`to\` to it when order is desc. ${UNTRUSTED}`,
     schema: S.SearchLogsInput,
   },
   {
@@ -73,7 +73,7 @@ export const EVIDENCE_TOOLS: readonly EvidenceToolDef[] = [
     name: 'query_rows',
     cls: 'read',
     description:
-      'Read rows of one SQL table, no joins: choose table, columns, up to 5 where-clauses, order, limit (max 15), offset. count_only and group_count_by return non-citable counts. Rows show CURRENT state, which may have changed since the incident: use zone_audit for history. Some columns are not queryable by policy.',
+      'Read rows of one SQL table, no joins: choose table, columns, up to 5 where-clauses, order, limit (max 15), offset. Each returned row is one citable item whose text is the whole row (the same text get_evidence returns), whatever columns you list. count_only and group_count_by return non-citable counts. Rows show CURRENT state, which may have changed since the incident: use zone_audit for history. Some columns are not queryable by policy.',
     schema: S.QueryRowsInput,
   },
   {

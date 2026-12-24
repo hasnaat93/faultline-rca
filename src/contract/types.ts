@@ -56,6 +56,8 @@ export interface QueryRowsResult extends Paged {
   rows?: CitableItem[];
   count?: number;
   groups?: Array<{ value: Cell; count: number }>;
+  /** Always present. Says the rows show CURRENT state, and explains a cut that has no cursor. */
+  note: string;
 }
 export interface SearchDocsResult extends Paged {
   untrusted: true;
