@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "faultline": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["--import", "tsx", "src/mcp/stdio.ts"]
+    }
+  }
+}
