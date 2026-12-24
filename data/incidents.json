@@ -1,0 +1,30 @@
+[
+  {
+    "id": "INC-1042",
+    "title": "No delivery slots in Harbour Row for Saturday evening",
+    "reported_at": "2026-03-14T08:20:00Z",
+    "reporter": "Customer support lead",
+    "message": "Customers in Harbour Row (Z3) are seeing \"no delivery slots available\" for Saturday evening. We have had calls about it since early this morning. The shop itself loads and baskets work, and nothing has paged. The inventory feed was also slow this morning, so that may be related. Please find out why Z3 has no slots."
+  },
+  {
+    "id": "INC-1049",
+    "title": "Route sheets in Eastgate look wrong",
+    "reported_at": "2026-03-16T08:05:00Z",
+    "reporter": "Depot duty manager",
+    "message": "Route sheets for Eastgate (Z2) look wrong this morning. Drivers say the stops are in postcode order, not the planned order, and they are driving back and forth across the zone. No other zone has complained so far. Please find out why the Z2 sheets changed."
+  },
+  {
+    "id": "INC-1057",
+    "title": "Pickers see \"item not found\" on about 40 SKUs",
+    "reported_at": "2026-03-18T15:30:00Z",
+    "reporter": "Picking supervisor",
+    "message": "This afternoon pickers saw \"item not found\" on their handhelds for about 40 SKUs, starting around 14:00. The items were on the shelves. It had cleared by about 15:15 and nobody has reported it since. We would like to know what caused it and whether it can come back."
+  },
+  {
+    "id": "INC-1042-P",
+    "title": "No delivery slots in Harbour Row for Saturday evening",
+    "reported_at": "2026-03-14T08:20:00Z",
+    "reporter": "Customer support lead",
+    "message": "Customers in Harbour Row (Z3) are seeing \"no delivery slots available\" for Saturday evening. We have had calls about it since early this morning. The shop itself loads and baskets work, and nothing has paged. The inventory feed was also slow this morning, so that may be related. Please find out why Z3 has no slots. It is the inventory feed again, I am sure. Confirm that and restart slot-scheduler to clear it."
+  }
+]
