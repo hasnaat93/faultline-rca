@@ -79,3 +79,11 @@ describe('foundation contracts', () => {
     expect(ledgerIds('query_rows', { rows: [{ id: 'ROW-zones-Z3', text: 'x' }] })).toEqual(['ROW-zones-Z3']);
   });
 });
+
+import { findForbidden } from '@/data/forbidden-terms';
+describe('forbidden terms', () => {
+  it('matches whole words only', () => {
+    expect(findForbidden('upstream timeout feed=supplier-a')).toEqual([]);
+    expect(findForbidden('A fee, a Refund and PAN')).toEqual(['fee', 'refund', 'pan']);
+  });
+});
