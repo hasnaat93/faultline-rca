@@ -1,5 +1,5 @@
 import { notImplemented } from '../util/stable';
-import type { QueryRowsArgs } from './schemas';
+import type { QueryRowsArgs } from '../contract/schemas';
 
 /**
  * Compiles a `query_rows` input into SQL plus bound parameters. One table, no joins or

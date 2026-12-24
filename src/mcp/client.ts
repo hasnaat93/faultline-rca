@@ -1,6 +1,6 @@
 import { notImplemented } from '../util/stable';
 import type { Store } from '../data/store';
-import type { ToolSpecForDriver } from '../agent/types';
+import type { ToolSpecForModel } from '../contract/registry';
 
 /** What the loop sees of the evidence tools. Over MCP, in process. */
 export interface EvidenceCallOutcome {
@@ -10,7 +10,7 @@ export interface EvidenceCallOutcome {
 }
 
 export interface EvidenceClient {
-  listTools(): Promise<ToolSpecForDriver[]>;
+  listTools(): Promise<ToolSpecForModel[]>;
   callTool(name: string, args: unknown): Promise<EvidenceCallOutcome>;
   /** Number of `callTool` round trips made through the transport (the AC7 call counter). */
   readonly callCount: number;

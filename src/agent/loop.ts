@@ -1,6 +1,5 @@
 import { notImplemented } from '../util/stable';
 import type { EvidenceClient } from '../mcp/client';
-import type { Store } from '../data/store';
 import type { Limits } from './limits';
 import type { Driver, Phase, Role, ToolCall, TraceStep, TranscriptMessage, Usage } from './types';
 
@@ -9,8 +8,8 @@ import type { Driver, Phase, Role, ToolCall, TraceStep, TranscriptMessage, Usage
  * final), validates each input against its schema, runs the tool through the policy check and
  * the MCP client, appends the result, and repeats within step, tool-call, time and retry limits.
  * Docs/plan.md 3.6 and 3.7 have the exact rules. No module under `src/agent/` imports `src/tools/`
- * except `registry.ts` for specs and `ledgerIds` (checked by `agent.mcp-only.test.ts`): evidence
- * is reached only through the `EvidenceClient`.
+ * (checked by `agent.mcp-only.test.ts`). The loop uses only `src/contract/` (`specsForRole`,
+ * `decide`, `ledgerIds`, the tool schemas) and reaches evidence only through the `EvidenceClient`.
  */
 export interface RoleRunInput {
   role: Role;
@@ -48,4 +47,4 @@ export function runRole(_input: RoleRunInput): Promise<RoleRunOutput> {
   return notImplemented('runRole');
 }
 
-export type { ToolCall, Store };
+export type { ToolCall };

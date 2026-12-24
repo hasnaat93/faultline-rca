@@ -16,4 +16,6 @@ Incident investigation agent over synthetic data for an invented grocer (Northfi
 2. Recorded traces under `recordings/` and `evals/results/` are never edited by hand. `.claude/settings.json` and a hook block edits to them. Record again instead, and say how many runs were made.
 3. Public tools are read-only. There is no write tool, and the hosted site has no model and no key.
 
+Layout: `src/contract/` is what the agent may import about tools; `src/tools/` has the handlers and is never imported from `src/agent/`.
+
 Other conventions: plain `<` comparison for sorting (never `localeCompare`), so hashes match on every platform. Imports use `@/` for `src/`. Next.js here is 16.5, which differs from older versions: read `node_modules/next/dist/docs/` before changing Next code.

@@ -1,5 +1,6 @@
 import type { CheckedRca, CheckReport, ObjectionStatus, Rca, Review } from '../rca/model';
-import type { Role } from '../tools/types';
+import type { Role } from '../contract/types';
+import type { ToolSpecForModel } from '../contract/registry';
 
 export type { Role };
 /** Orchestrator phases: investigate (first draft), revise (after the review). The reviewer has one phase. */
@@ -44,11 +45,7 @@ export type TranscriptMessage =
   /** All results of one step's parallel calls, in call order. Rendered as ONE user message. */
   | { kind: 'tool_results'; results: ToolResultMessage[] };
 
-export interface ToolSpecForDriver {
-  name: string;
-  description: string;
-  inputJsonSchema: Record<string, unknown>;
-}
+export type ToolSpecForDriver = ToolSpecForModel;
 
 export interface StepRequest {
   role: Role;

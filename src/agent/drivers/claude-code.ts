@@ -10,8 +10,12 @@ import type { Driver } from '../types';
 export interface ClaudeCodeDriverOptions {
   model?: string;
   effort?: 'low' | 'medium' | 'high';
-  /** Executable to spawn. Tests point it at `tests/fake-claude.mjs` through PATH or this option. */
-  claudeBin?: string;
+  /**
+   * What to spawn, without a shell. Default `{ command: 'claude' }` (on Windows `claude.exe`).
+   * Tests use `{ command: process.execPath, args: ['tests/fake-claude.mjs'] }`: the args come
+   * first, then the real flags.
+   */
+  claude?: { command: string; args?: string[] };
   maxBudgetUsdPerCall?: number;
 }
 

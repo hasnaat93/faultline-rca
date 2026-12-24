@@ -98,8 +98,14 @@ export interface Store {
   scannable(): Iterable<{ id: string; text: string }>;
 }
 
-/** Builds the store from a dataset: in-memory SQLite (via `db.ts`) and the docs index. */
-export function createStore(_dataset: Dataset, _opts?: { datasetHash?: string }): Store {
+export interface CreateStoreOptions {
+  datasetHash?: string;
+  /** Evidence ids to remove for this store only (see `applyDrops` in `drop.ts` for the exact meaning per kind). */
+  dropIds?: ReadonlySet<string>;
+}
+
+/** Builds the store from a dataset: `applyDrops` first, then in-memory SQLite (via `db.ts`) and the docs index. */
+export function createStore(_dataset: Dataset, _opts?: CreateStoreOptions): Store {
   return notImplemented('createStore');
 }
 

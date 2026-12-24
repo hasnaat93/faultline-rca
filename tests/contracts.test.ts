@@ -6,7 +6,7 @@ import { renderLog, renderMetricPoint, renderRow } from '@/data/render';
 import { allowedColumns, TABLES, TABLE_NAMES, SERIES } from '@/data/schema';
 import { KEY_NAMES } from '@/data/keys';
 import { RcaSchema, ReviewSchema } from '@/rca/model';
-import { ALL_TOOL_DEFS, EVIDENCE_TOOL_NAMES, ledgerIds, specsForRole } from '@/tools/registry';
+import { ALL_TOOL_DEFS, EVIDENCE_TOOL_NAMES, ledgerIds, specsForRole } from '@/contract/registry';
 import { createRng } from '@/data/rng';
 import { sha256Hex, stableStringify } from '@/util/stable';
 import { metricIndex, metricTs } from '@/util/time';
@@ -85,5 +85,33 @@ describe('forbidden terms', () => {
   it('matches whole words only', () => {
     expect(findForbidden('upstream timeout feed=supplier-a')).toEqual([]);
     expect(findForbidden('A fee, a Refund and PAN')).toEqual(['fee', 'refund', 'pan']);
+  });
+});
+
+import { applyDrops } from '@/data/drop';
+import { decide } from '@/contract/policy';
+import type { Dataset } from '@/data/schema';
+describe('drops and policy', () => {
+  it('drops ids per kind without mutating the input', () => {
+    const base = {
+      logs: [{ id: 'LOG-000001', ts: '2026-03-09T00:00:00Z', service: 'notify', level: 'INFO', host: 'n-1', text: 'x' }],
+      deploys: [], configChanges: [], docs: [],
+      tables: Object.fromEntries(TABLE_NAMES.map((t) => [t, []])),
+      metrics: Object.fromEntries(SERIES.map((s) => [s, [1, 2, 3]])),
+    } as unknown as Dataset;
+    (base.tables.zones as unknown[]).push({ zone_id: 'Z3', name: 'Harbour Row' });
+    const out = applyDrops(base, new Set(['LOG-000001', 'ROW-zones-Z3', 'MET-inventory_p95_ms-20260309T0005']));
+    expect(out.logs).toHaveLength(0);
+    expect(out.tables.zones).toHaveLength(0);
+    expect(out.metrics.inventory_p95_ms).toEqual([1, null, 3]);
+    expect(base.logs).toHaveLength(1);
+    expect(base.metrics.inventory_p95_ms).toEqual([1, 2, 3]);
+  });
+  it('decides by role', () => {
+    expect(decide('reviewer', 'submit_rca').allowed).toBe(false);
+    expect(decide('reviewer', 'submit_review').allowed).toBe(true);
+    expect(decide('orchestrator', 'drop_table').allowed).toBe(false);
+    expect(decide('public', 'search_logs').allowed).toBe(true);
+    expect(decide('public', 'submit_rca').allowed).toBe(false);
   });
 });

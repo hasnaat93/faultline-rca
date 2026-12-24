@@ -1,7 +1,7 @@
 import type { CheckedClaim, CheckReport, Label } from '../rca/model';
 import type { Citation } from '../rca/model';
 import type { RecordingMeta } from '../agent/recording';
-import type { ToolErrorBody } from '../tools/types';
+import type { ToolErrorBody } from '../contract/types';
 
 /**
  * JSON shapes of the hosted API. All errors are `ApiError` with a generic message: no stack, no path.
