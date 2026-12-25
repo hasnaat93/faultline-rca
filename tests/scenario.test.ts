@@ -144,7 +144,9 @@ describe('buildScenario: output-level invariants', () => {
 
   it('contains no user names or home paths', () => {
     const json = JSON.stringify(s);
-    expect(json).not.toMatch(/Users[\\/]|\/home\/|Hasnat|@gmail|C:\\/);
+    expect(json).not.toMatch(/Users[\\/]|\/home\/|@gmail|C:\\/);
+    const user = process.env.USERNAME ?? process.env.USER ?? '';
+    if (user.length >= 3) expect(json).not.toContain(user);
   });
 
   it('plants exactly one injection line, within the length limit and with each instruction', () => {

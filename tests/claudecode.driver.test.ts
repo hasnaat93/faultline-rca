@@ -455,12 +455,16 @@ describe('fails closed', () => {
     for (let i = 0; i < 2; i++) {
       const err = (await driver.nextStep(req()).catch((e) => e)) as DriverError;
       expect(err).toBeInstanceOf(DriverError);
+      // The stack holds this repository's own file paths, which sit under the home
+      // directory on a developer machine and under the runner home on CI. Only the
+      // message is what the app can publish, so the home path and user name are
+      // checked there; the other secrets are checked on the stack as well.
       const all = `${err.message}\n${err.stack}`;
       expect(all).not.toContain(SESSION_ID);
       expect(all).not.toContain(records()[i]!.cwd);
       expect(all).not.toContain('sk-ant-');
-      if (home.length > 3) expect(all).not.toContain(home);
-      if (user.length >= 3) expect(all).not.toContain(user);
+      if (home.length > 3) expect(err.message).not.toContain(home);
+      if (user.length >= 3) expect(err.message).not.toContain(user);
     }
   });
 
