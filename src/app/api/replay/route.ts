@@ -12,7 +12,7 @@ import {
   readJsonBody,
   replayFailure,
 } from '../_lib/http';
-import { clientKey, replayLimiter } from '../_lib/rate-limit';
+import { clientKey, replayGetLimiter, replayLimiter } from '../_lib/rate-limit';
 import { ReplayBodySchema, describeIssues, isRunId } from '../_lib/validate';
 
 export const runtime = 'nodejs';
@@ -40,7 +40,7 @@ export async function GET(request: Request): Promise<Response> {
     const resolved = resolveRun(runs[0]);
     if ('response' in resolved) return resolved.response;
 
-    const limit = replayLimiter.check(clientKey(request));
+    const limit = replayGetLimiter.check(clientKey(request));
     if (!limit.ok) return rateLimited(limit.retryAfterS ?? 60);
 
     const result = await replayRun(resolved.run, { drop: [] });

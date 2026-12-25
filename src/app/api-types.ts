@@ -14,7 +14,7 @@ import type { ToolErrorBody } from '../contract/types';
  *  POST /api/check        body = CheckRequest -> CheckResponse (R1 orchestrator ledger, held server-side)
  *  POST /api/mcp          MCP over HTTP (stateless, JSON responses); GET and DELETE -> 405
  *  GET  /api/healthz      -> { ok: true }
- * Limits: body at most 16 KB; 30 tool calls and 6 replays per minute per IP (in memory, best effort);
+ * Limits: body at most 16 KB; 30 tool calls, 30 plain replays and 6 replays with dropped ids per minute per IP (in memory, best effort);
  * `maxDuration` 10 s. 429 carries `retry_after_s` and a `Retry-After` header.
  */
 export interface ApiError {

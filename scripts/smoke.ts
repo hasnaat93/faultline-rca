@@ -220,8 +220,8 @@ async function apiChecks(base: string): Promise<void> {
   // The rate limit, once, from an address of its own.
   const rl = nextIp();
   const codes: number[] = [];
-  for (let i = 0; i < 8; i += 1) codes.push((await fetch(`${base}/api/replay?run=R5`, { headers: headers(rl) })).status);
-  check('the 7th replay in a minute from one address is a 429', codes.slice(0, 6).every((c) => c === 200) && codes[6] === 429, codes.join(','));
+  for (let i = 0; i < 32; i += 1) codes.push((await fetch(`${base}/api/replay?run=R5`, { headers: headers(rl) })).status);
+  check('the 31st plain replay in a minute from one address is a 429', codes.slice(0, 30).every((c) => c === 200) && codes[30] === 429, codes.join(','));
 
   const mcpHeaders = { ...headers(nextIp()), 'content-type': 'application/json', accept: 'application/json, text/event-stream' };
   const list = await fetch(`${base}/api/mcp`, { method: 'POST', headers: mcpHeaders, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} }) });

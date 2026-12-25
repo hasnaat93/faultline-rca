@@ -204,16 +204,23 @@ describe('rate limit', () => {
     expect((await callTool('list_sources', {}, { 'x-forwarded-for': '10.9.9.9, 198.51.100.1' })).status).toBe(200);
   });
 
-  it('allows 6 replays a minute per IP across GET and POST, then 429', async () => {
+  it('allows 6 replays with dropped ids a minute per IP, then 429; plain GET replays have their own budget', async () => {
     const ip = { 'x-forwarded-for': '203.0.113.50' };
-    for (let i = 0; i < 3; i++) expect((await getReplay('?run=R1', ip)).status).toBe(200);
-    for (let i = 0; i < 3; i++) expect((await replay.POST(post('/api/replay', { run: 'R2' }, ip))).status).toBe(200);
-    const limited = await getReplay('?run=R1', ip);
+    for (let i = 0; i < 6; i++) expect((await replay.POST(post('/api/replay', { run: 'R2' }, ip))).status).toBe(200);
+    const limited = await replay.POST(post('/api/replay', { run: 'R1' }, ip));
     expect(limited.status).toBe(429);
     expect(limited.headers.get('retry-after')).not.toBeNull();
     expect((await err(limited)).code).toBe('rate_limited');
-    expect((await replay.POST(post('/api/replay', { run: 'R1' }, ip))).status).toBe(429);
-    expect(replayRun).toHaveBeenCalledTimes(6);
+    expect((await getReplay('?run=R1', ip)).status).toBe(200);
+    expect(replayRun).toHaveBeenCalledTimes(7);
+  });
+
+  it('allows 30 plain replays a minute per IP, then 429', async () => {
+    const ip = { 'x-forwarded-for': '203.0.113.51' };
+    for (let i = 0; i < 30; i++) expect((await getReplay('?run=R1', ip)).status).toBe(200);
+    const limited = await getReplay('?run=R1', ip);
+    expect(limited.status).toBe(429);
+    expect((await replay.POST(post('/api/replay', { run: 'R1' }, ip))).status).toBe(200);
   });
 
   it('allows 30 MCP requests a minute per IP, then 429 with Retry-After; another address is not affected', async () => {
@@ -232,7 +239,7 @@ describe('rate limit', () => {
 
   it('a 429 is never cacheable', async () => {
     const ip = { 'x-forwarded-for': '203.0.113.60' };
-    for (let i = 0; i < 6; i++) await getReplay('?run=R1', ip);
+    for (let i = 0; i < 30; i++) await getReplay('?run=R1', ip);
     const limited = await getReplay('?run=R1', ip);
     expect(limited.status).toBe(429);
     expect(limited.headers.get('cache-control')).toBe('no-store');
