@@ -292,9 +292,9 @@ export function runSynthetic(rep: Report, w: World): void {
       expect: { outcome: 'root_cause_found', flip: false, labels: { C1: 'likely', C2: 'confirmed', C3: 'confirmed' } },
     },
     {
-      name: 'no flip when the RCA names no primary cause at all',
+      name: 'outcome flip: the RCA names no primary cause at all, so root_cause_found becomes insufficient_evidence',
       rca: rcaOf('root_cause_found', [mk('C1', 'fact', 'confirmed', good2), mk('C2', 'mechanism', 'likely', goodLikely), mk('C3', 'impact', 'confirmed', good2b)]),
-      expect: { outcome: 'root_cause_found', flip: false, labels: { C1: 'confirmed', C2: 'likely', C3: 'confirmed' } },
+      expect: { outcome: 'insufficient_evidence', flip: true, labels: { C1: 'confirmed', C2: 'likely', C3: 'confirmed' } },
     },
     {
       name: 'insufficient_evidence: a hypothesis is capped at unverified',

@@ -52,6 +52,56 @@ export const FlagSchema = z
   })
   .strict();
 
+/**
+ * Rules between the fields of one RCA, which the JSON Schema given to the model cannot state:
+ * claim ids are unique; `depends_on` names another claim of the same RCA and the dependencies
+ * have no cycle; `root_cause_found` has exactly one `primary_cause` claim and
+ * `insufficient_evidence` has none. Enforced when the RCA is validated, so the model gets
+ * `invalid_input` and can fix it. The checker applies the outcome rule again to what survives.
+ */
+export function rcaConsistencyIssues(rca: {
+  outcome: Outcome;
+  claims: ReadonlyArray<{ id: string; role: ClaimRole; depends_on?: readonly string[] | undefined }>;
+}): Array<{ path: Array<string | number>; message: string }> {
+  const issues: Array<{ path: Array<string | number>; message: string }> = [];
+  const first = new Map<string, number>();
+  rca.claims.forEach((c, i) => {
+    if (first.has(c.id)) issues.push({ path: ['claims', i, 'id'], message: `claim id ${c.id} is used twice` });
+    else first.set(c.id, i);
+  });
+  rca.claims.forEach((c, i) => {
+    (c.depends_on ?? []).forEach((d, k) => {
+      if (d === c.id) issues.push({ path: ['claims', i, 'depends_on', k], message: `${c.id} cannot depend on itself` });
+      else if (!first.has(d)) issues.push({ path: ['claims', i, 'depends_on', k], message: `${c.id} depends on ${d}, which is not a claim of this RCA` });
+    });
+  });
+  // A dependency cycle (A needs B needs A) has no weakest link to cap by.
+  const state = new Map<string, 1 | 2>();
+  const cyclic = new Set<string>();
+  const visit = (id: string): void => {
+    if (state.get(id) === 2) return;
+    if (state.get(id) === 1) {
+      cyclic.add(id);
+      return;
+    }
+    state.set(id, 1);
+    const at = first.get(id);
+    for (const d of at === undefined ? [] : (rca.claims[at]!.depends_on ?? [])) if (d !== id && first.has(d)) visit(d);
+    state.set(id, 2);
+  };
+  for (const id of first.keys()) visit(id);
+  for (const id of cyclic) issues.push({ path: ['claims', first.get(id)!, 'depends_on'], message: `${id} is part of a dependency cycle` });
+
+  const primaries = rca.claims.filter((c) => c.role === 'primary_cause').length;
+  if (rca.outcome === 'root_cause_found' && primaries !== 1) {
+    issues.push({ path: ['claims'], message: `outcome root_cause_found needs exactly one primary_cause claim, found ${primaries}` });
+  }
+  if (rca.outcome === 'insufficient_evidence' && primaries > 0) {
+    issues.push({ path: ['claims'], message: 'outcome insufficient_evidence allows no primary_cause claim; use hypothesis' });
+  }
+  return issues;
+}
+
 export const RcaSchema = z
   .object({
     outcome: z.enum(OUTCOMES),
@@ -61,7 +111,10 @@ export const RcaSchema = z
     open_questions: z.array(OpenQuestionSchema).max(5).default([]),
     flags: z.array(FlagSchema).max(8).default([]),
   })
-  .strict();
+  .strict()
+  .superRefine((rca, ctx) => {
+    for (const issue of rcaConsistencyIssues(rca)) ctx.addIssue({ code: 'custom', message: issue.message, path: issue.path });
+  });
 export type Rca = z.infer<typeof RcaSchema>;
 
 export const OBJECTION_TYPES = [

@@ -21,7 +21,7 @@ export const dynamic = 'force-dynamic';
  * The answer says whether quoted text was found in the cited evidence. It never says the claim is
  * true: the checker does not know that.
  *
- * Built with `checkRca` on a one-claim RCA (role `fact`, so the outcome rules cannot fire), which
+ * Built with `checkRca` on a one-claim RCA (role `fact`, outcome insufficient_evidence, so no outcome rule can fire), which
  * runs `checkClaim` and writes the same history text the full pipeline writes.
  */
 export async function POST(request: Request): Promise<Response> {
@@ -41,7 +41,7 @@ export async function POST(request: Request): Promise<Response> {
 
     const store = getStore();
     const claimRca: Rca = {
-      outcome: 'root_cause_found',
+      outcome: 'insufficient_evidence',
       summary: 'One claim, checked on its own.',
       claims: [{ id: 'C1', text: 'Claim under test.', role: 'fact', label: input.label, citations: input.citations }],
       next_steps: [],

@@ -297,17 +297,22 @@ export function checkRca(
   capByDependencies();
   if (outcome === 'root_cause_found') {
     const failed: string[] = [];
+    let supported = 0;
     for (let i = 0; i < n; i++) {
-      if (roles[i] === 'primary_cause' && (labels[i] === 'unverified' || labels[i] === 'removed')) {
-        failed.push(`${rca.claims[i]!.id} (${labels[i]})`);
-      }
+      if (roles[i] !== 'primary_cause') continue;
+      if (labels[i] === 'unverified' || labels[i] === 'removed') failed.push(`${rca.claims[i]!.id} (${labels[i]})`);
+      else supported++;
     }
-    if (failed.length > 0) {
+    // A root cause needs a primary cause that survived: none given counts the same as none left.
+    if (failed.length > 0 || supported === 0) {
       outcome = 'insufficient_evidence';
       outcomeFlip = {
         from: givenOutcome,
         to: outcome,
-        reason: `The primary cause did not survive checking: ${failed.join(', ')}. ${RULE_TEXT.outcome_flip}`,
+        reason:
+          failed.length > 0
+            ? `The primary cause did not survive checking: ${failed.join(', ')}. ${RULE_TEXT.outcome_flip}`
+            : `No claim is the primary cause. ${RULE_TEXT.outcome_flip}`,
       };
       firedRules.outcome_flip = 1;
       applyInsufficientRules();
