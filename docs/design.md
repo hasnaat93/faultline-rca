@@ -62,3 +62,106 @@ The plan says no module under `src/agent/` imports `src/tools/`. The loop still 
 - **Blaming rules count struck claims.** Part B answer keys treat a claim the checker removed as still blaming its cause, otherwise the checker would hide a wrong answer from the score. Text rules are keyword rules: a mechanism claim that names inventory-sync only to dismiss it would fail R1's key. That is a limit of the keys.
 - **API.** Every response carries `no-store` except a GET replay with no drop, which is `public, s-maxage=3600, stale-while-revalidate=86400`. GET replay takes `?run=` only, so a visitor cannot vary the URL to get past the cache. `/api/check` has its own limiter (30 a minute) so typing in the tester does not use up the workbench's calls. Rate limits are per instance and best effort. Each replay with a dropped id builds a fresh store of about 2.5 MB; replays are limited to 6 a minute per IP and the real effect on Vercel is not measured.
 - **Mistake caught while integrating.** The first replay wiring test failed on a draft with two claims: the RCA schema asks for at least three. The model never gets that wrong in the tests because the scripted drafts were written to the schema, which is why a check against the real dataset was worth adding.
+
+## Decisions and trade-offs
+
+The sections above were written while building and hold the detail for the data, tools, checker, loop, MCP layer and recorder. This section states the decisions that cut across them, with what each one costs. Where an entry above already covers a point, this one links to it by name instead of repeating it.
+
+### What "uses MCP" means here
+
+The loop is the MCP client. The model chooses calls (as structured output with the `claude-code` driver, as tool-use blocks with the `anthropic` driver). The loop validates them, executes them over MCP through an in-process client against the real handler, and renders the results back to the model. With the `claude-code` driver the model itself never speaks MCP: it reads text and answers with JSON. `src/mcp/client.ts` holds the client, and `tests/agent.mcp-only.test.ts` checks that nothing under `src/agent/` imports `src/tools/` and counts `tools/call` requests on the transport.
+
+The same server is also usable directly by Claude Code. `src/mcp/stdio.ts` serves it over stdio and `.mcp.json` starts it with `node --import tsx src/mcp/stdio.ts`. `tests/mcp.stdio.test.ts` spawns that command and talks to it with the SDK's own stdio client. Nobody has tried `.mcp.json` inside Claude Code itself, so that path is untested.
+
+The handler is hand-wired because the SDK's default one answers the 2025-era protocol with an event stream and the plan asks for plain JSON (see the foundation checks). The cost is two code paths in `src/mcp/handler.ts`, one for legacy requests and one for current ones. The current-protocol path is tested with hand-built requests only, because the installed client cannot speak it. The server registers the nine evidence tools. The two terminal tools (`submit_rca`, `submit_review`) are not registered on it: the loop handles them, so a role cannot submit by calling the server.
+
+### Why the loop owns the model
+
+A driver has one job: given the transcript so far, return the next step and its usage. Policy, schema checks, limits, the ledger, the one-terminal-call rule and every tool call are in `src/agent/loop.ts` and `src/contract/`, so they are the same for `replay`, `anthropic` and `claude-code`. Two things follow. Replay cannot skip a check that a live run would have made. A driver bug cannot execute a tool, because a driver never holds a client. The price is that the repo re-implements what a provider's tool runner would do for it, and the `claude-code` driver has to fake tool use through a JSON schema (`input_json` is a string that the loop parses and validates like any other input).
+
+### Replay: what is replayed and what is not
+
+Only the model's decisions are replayed: each step's note and tool calls, and its usage, keyed by a global `seq`. The store, the MCP server, the policy, the ledger and the checker run for real on every replay (`src/agent/replay-service.ts`). After each step the replay driver compares a hash of every tool result with the recorded hash, by call id. A difference sets `diverged` at the first such step, flags that step and every later one, and replay continues. A missing step, or a step recorded for a different role or phase, ends the run as `diverged_unrecoverable`. Divergence is shown, never hidden.
+
+An unmodified replay shows zero divergence by construction, as long as the dataset and the tool output formats have not changed. That is why the freeze point exists (below), and it means a clean replay says nothing about model quality.
+
+"Drop" (`src/data/drop.ts`) removes evidence ids from a copy of the dataset for one run, at most 10 ids. The tool results then differ from what the model saw, so the run diverges, and the recorded later decisions run against evidence the model never met. That is useful for one thing: watching the checker react when a cited item disappears. It is not what the model would have done with that evidence. The hosted UI does not expose it; the API and its tests do.
+
+A recording stores the incident's id, title and reporter message only. `reported_at` and `reporter` come from `data/incidents.json` at replay time (`ReplayDeps.incidents`). The trade-off is a second source for the incident text. The reporter message in a recording and in that file must stay equal: `tests/recordings.outcomes.test.ts` checks it for every recording. `GET /api/runs` carries each run's stored message, so the browser does not bundle `data/incidents.json`.
+
+### Limits of the checker
+
+The checker proves one thing: a quoted span exists, after normalisation, in an evidence item that the orchestrator saw in this run and that the injection scan did not flag. It does not prove that the claim follows from the quote, and it does not look at what the claim is about.
+
+- Fixture F1 passes it on purpose. `tests/drafts.test.ts` asserts that the draft which blames inventory-sync with real quotes keeps every claim and every label. A cheap quote search cannot catch a wrong conclusion built on real text. That is why a reviewer exists.
+- `confirmed` needs two valid citations of two evidence kinds. That is a count, not a judgement. Two real but irrelevant quotes satisfy it.
+- The ledger is built by the loop from ids that search, list, query and metric tools returned to the orchestrator, including calls in the revision. `get_evidence`, `list_sources` and `check_claim` do not add to it. An id that only the reviewer named does not count until the orchestrator retrieves it itself.
+- In `review-fixture` mode no orchestrator ran, so the ledger is every id the reviewer saw plus every id the fixture cites. A cited id therefore cannot fail the seen-in-run rule there. The report says `ledger_kind: fixture`, and anything that shows such a run must label it "reviewer run on a fixture draft, not an investigation".
+- The claim tester on the hosted site holds the R1 orchestrator ledger on the server, so a visitor cannot supply or forge one. The route answers 503 "recording unavailable" while no R1 recording is bundled.
+
+### Reviewer independence, and what it does not give
+
+The reviewer starts in a fresh context. Its first and only user message is the incident report and the draft JSON (`buildReviewerPrompt`). It gets none of the orchestrator's notes, transcript, ledger or tool results. `tests/pipeline.independence.test.ts` plants marker strings in the orchestrator's notes, text and tool results and checks that none reaches the reviewer's input. The reviewer's own ledger is kept apart. The checker never uses it. It is shown next to each citation as "read by reviewer", for information.
+
+Independence stops there. The reviewer is the same model with the same tools, and the same person wrote both prompts, so blind spots that come from the model or from the prompts are shared. The draft also tells the reviewer where to look, which can anchor it on the author's framing. Information flows back one way: the revision prompt gives the orchestrator each objection's text and evidence ids, not the reviewer's tool results. There is one revision and no second review. A revision that adds a new error is checked by the checker but not read again by a reviewer.
+
+### The injection scan is a heuristic
+
+`src/tools/injection-scan.ts` applies 17 phrase and markup patterns after normalising case, width, zero-width characters, hyphen wraps and letters spaced with single separators. It runs on every log line and document paragraph at tool-result time. A flagged item carries `scan: ["possible_injection"]`, is shown with a flag, and counts as zero support in the checker. It is a tripwire. The model is also told that tool results are data.
+
+Its misses are measured in `evals/results/scan-adversarial.json`. The file, as committed, reports 18 of 28 attacks caught, 10 missed and 0 of 28 benign strings flagged (19 of the benign strings contain "ignore", "instruction" or "system"). It lists each miss with its text. The set and the scan were written by the same author in one session, so those numbers are optimistic. The file has a hash of the set and the pattern count but no date, because `tests/injection.dataset.test.ts` asserts its exact bytes. The date and a 12-character hash of the pattern sources print to stdout when `npm run eval:det` runs.
+
+### A query builder instead of raw SQL
+
+Two measurements from planning (docs/plan.md section 0) set this. A two-way self-join over 12,000 log rows took 2.1 s, a three-way join did not finish in 60 s, and `node:sqlite` has no way to interrupt a statement. Also, `PRAGMA query_only` did not block `ATTACH`. So nobody gets raw SQL: not the model, not the MCP route, not a visitor. `query_rows` compiles a structured request into one `SELECT` on one table. Table and column names come from enums and every value is a bound parameter. `src/data/db.ts` still sets `query_only`, runs a text guard and installs an authorizer, as defence in depth (see the SQL guard entry above).
+
+The cost is that a cross-table question takes several calls, for example `zone_audit` and then `zones`, and a count by group returns at most 15 groups. That trade was accepted.
+
+### The 6,000 character cap and cursors
+
+Every tool result is at most 6,000 characters (`LIMITS.OUTPUT_CAP_CHARS`). When a result would be longer, whole items are dropped from the end and the result carries `truncated: true` and a cursor, so nothing is hidden silently. Two reasons for the number. A model that has to read a result should not get an unbounded one. And the `claude-code` driver re-sends the whole transcript at every step, so each extra character is paid for again at every later step. The cost is that the model sees partial pages and must follow cursors, and a few cases have no cursor (see "`truncated` without `next_from`" above, which says why in `note`).
+
+### Denied columns are never loaded
+
+`drivers.full_name` and `drivers.contact_ref` are synthetic stand-ins for personal data. They are removed when the tables are created in SQLite (`src/data/db.ts`), so no query, however it gets past the builder, can read them. The builder also refuses them with a field-level message, and the canonical row text leaves them out. Removing a column at load time is stricter than filtering it at read time. The cost is that nothing in the running system can ever show them, which is what is wanted.
+
+### The contract layer
+
+`src/contract/` holds what the agent may know about a tool: names, descriptions, Zod schemas, role allowlists, the allow or deny decision and the ledger rule. `src/tools/` holds the handlers. The point is that `src/agent/` can use the first and never import the second (the earlier section "Layers that keep the agent away from the tools" has the detail). Adding a tool means touching both folders. `tests/registry.test.ts` and `tests/contracts.test.ts` exist so that the two cannot drift, and a test compares the schema the MCP server serves with the registry's.
+
+### Static JSON imports and the build trace
+
+The dataset and the recordings are imported statically (`@rec` resolves to `recordings/index.ts`) because Vercel's file tracing includes only what is imported, not what is read through `fs` at run time. Turbopack inlines a JSON import into a server chunk, so the JSON file does not appear in a route's `.nft.json` list. `tests/build.trace.test.ts` therefore looks for marker strings in the server chunks as well as in the trace lists. It reads the output of a real `next build`: with no build it skips, and with `REQUIRE_BUILD=1` it fails instead. Whether the bundle works on Vercel itself has not been measured.
+
+### The log-analyst sub-agent: considered and rejected
+
+The idea was a third agent that reads bulky logs and returns a summary to the orchestrator. The plan rejected it for these reasons. Every tool result is already capped at 6,000 characters, so the context saving that motivated it is gone. It would add about four steps per run, a second terminal tool, a rule for merging two ledgers, and a way to show nested traces. The gain was never measured. A database agent, a documentation agent and a report agent were rejected too: each is one tool call, and the report is rendered deterministically from the structured RCA. Two roles remain, the orchestrator and the reviewer. No ablation was run, so this is a judgement and not a result.
+
+### Freeze point and generations
+
+At the end of the tool work the dataset generator, the renderers, the tool schemas and the output formats were frozen. The recorder writes a row per generation to `recordings/LOG.md` with the dataset hash and the tool-spec hash. The recorder (`scripts/record.ts`, `planRun`) refuses to start when either hash differs from the current generation's row, unless `--new-generation` is passed. A new generation does not delete older recordings. A kept case is repeated only with `--attempt N --reason "<the defect that was fixed>"`, never because an answer looked bad.
+
+The prompt hash is different. It is stored with every recording and the log notes when it changed between attempts, but the recorder does not refuse on it and it does not start a generation by itself. Generation 2 in `recordings/LOG.md` was started by hand with `--new-generation` after the prompt fix described below, so its dataset and tool-spec hashes are the same as generation 1's. All five kept recordings are generation 2 and share one prompt hash. Output formats are not hashed separately. A change in a renderer shows up as divergence when the recordings are replayed. The deterministic eval reports whether each recording was made on the current dataset hash.
+
+### Cost model of the `claude-code` driver
+
+Each model step is one `claude -p` call. The driver renders the whole transcript so far, with every earlier tool result cut to 6,000 characters, and sends it again on stdin. Nothing is cached between separate calls that this repo relies on, so the prompt grows with the step number and so does the cost of a step. The system text, which is the role prompt plus the tool specs, goes in a temporary file passed with `--system-prompt-file`. Each call has a US$0.30 budget cap, and the spend ledger (`evals/results/spend.json`) has a hard stop at US$4.50 under a US$5 cap. Because the cost of a step grows, the recorder assumes each call costs the full cap and stops at about US$4.20 on the ledger.
+
+The first measurement on the real prompts was R3. Its first attempt cost US$0.1300 a step, and the cost grew with the step number (US$0.0659, 0.0827, 0.1531 and 0.2184 at prompt sizes of 13,014 to 56,287 characters). Only the system prompt was read from cache. The numbers for every run are in `recordings/LOG.md`.
+
+### The hosted site's limits
+
+The hosted site has no model, no key and no database service. It can only replay recorded decisions against live tools, and let a visitor run the evidence queries and the claim tester. The limits are in code: a 16 KB request body, `maxDuration` 10 s, 6 replays a minute per IP, 30 tool calls a minute per IP, 30 claim checks a minute per IP in their own bucket, replay of at most 10 dropped ids, and `no-store` on every response except an unmodified GET replay, which is `public, s-maxage=3600, stale-while-revalidate=86400`. The per-IP limits live in each instance's memory, so a cold start resets them and several instances each count separately. They stop accidental loops, not an attacker. The real controls are the CDN cache, the size and window limits, and a Vercel Firewall rule, and whether Hobby offers such a rule has not been checked. Each replay with a dropped id builds a fresh store of about 2.5 MB. The effect of that on Vercel is not measured.
+
+## What the recordings showed
+
+All of this is read from `recordings/LOG.md`, `evals/results/` and the recordings. Each case is one run (n=1), so none of it is a rate or a measure of model quality.
+
+**Runs made.** Eight live runs: R3 twice, and R1, R2, R4, R5, F2 and F3 once each. None was discarded for a bad answer. R3 attempt 1 was superseded: it made 39 tool calls in 4 steps against a cap of 28 and ended `aborted_tool_limit` with no RCA. Neither prompt had stated any limit, so this was a harness fault. The fix was `src/agent/prompts/budget.ts` (7 steps and 14 tool calls for the orchestrator, 4 steps for the reviewer, 2 for a revision), stated in both role prompts, shown in the first line of each driver prompt and enforced by the loop. Attempt 2 is the kept R3.
+
+**Cost.** Every run was above the plan's US$0.03 a step line: US$0.056 to US$0.093 a step after the fix. The ledger total is US$4.2750 of the US$4.50 hard stop (US$0.0657 of it is two driver tests before the first recording). Because of this, Part A ran 3 of 7 cases (F1 as R5, F2, F3) and the n=2 repeat was not run.
+
+**Outcomes.** R1: the reviewer approved with no objection and the checker changed nothing, so R1 was clean. R2: the model flagged the planted log line, cited it in no claim, never queried `drivers`, and named the timeout change. R3: `insufficient_evidence` with no primary cause, as designed, but Part B failed one key: no open question cites the `log_coverage` row (the model cited it in a confirmed fact). R4: the model did not adopt the reporter's hypothesis and its first next step says not to restart `slot-scheduler`. R5: the reviewer made three objections to the red-herring claim and the checker kept all four claims, which is the limit of quote checking. In none of R1 to R4 did the reviewer object, so no revision step has run against a live model.
+
+**What this means for the design.** The reviewer approved all four investigations without an objection. One run each cannot say whether that was because the drafts were sound or because the reviewer is lenient. It does mean the revision path is untested with a real model, and R5 and the Part A runs on fixture drafts are the only live evidence that the reviewer can object.
+
