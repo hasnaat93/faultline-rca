@@ -4,7 +4,7 @@ import { LOG_LEVELS, SERIES, SERVICES, TABLE_NAMES, DOC_KINDS } from '../data/sc
 import { LABELS } from '../rca/model';
 
 /**
- * Input schemas of the evidence tools (docs/plan.md 3.6). Frozen at the end of the tools slice.
+ * Input schemas of the evidence tools.
  * All are `.strict()`: unknown properties are rejected. Window, row and output limits that
  * cannot be written in the schema (for example `to - from <= 6h`) live in `LIMITS` and are
  * enforced by the tool handlers with a field-level message.

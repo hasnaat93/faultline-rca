@@ -129,7 +129,7 @@ describe('query_rows: denied columns never leave the store', () => {
     expect(e.field).toBe(field);
   });
 
-  it('the exact message from the plan', () => {
+  it('a denied column gives the exact policy message', () => {
     expect(err('query_rows', { table: 'drivers', columns: ['contact_ref'] }).message).toBe('Policy: column drivers.contact_ref is not queryable');
   });
 

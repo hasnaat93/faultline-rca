@@ -24,7 +24,7 @@ const cmpS = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 /**
  * Builds the whole dataset from seed 20260314: background traffic from the seeded RNG, then the
  * scenario's planted events merged in, everything sorted with plain `<` comparison, log ids
- * assigned last (docs/plan.md 3.3). Pure apart from reading `data/docs/*.md`.
+ * assigned last. Pure apart from reading `data/docs/*.md`.
  *
  * Each part of the background has its own random stream (SEED + k), so changing one part does
  * not reshuffle the others. The background never reads the scenario except to avoid its ids and

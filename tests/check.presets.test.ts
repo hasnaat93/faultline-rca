@@ -128,7 +128,7 @@ describe('presets', () => {
   const presets = buildPresets(stand, F1_CLAIM, UNSEEN_CANDIDATES);
   const by = (id: string) => presets.find((p) => p.id === id)!;
 
-  it('are the five named in the plan, in order, and every claim parses as a /api/check body', () => {
+  it('are the five presets, in order, and every claim parses as a /api/check body', () => {
     expect(presets.map((p) => p.id)).toEqual([...PRESET_IDS]);
     expect(presets.map((p) => p.title)).toEqual([
       'A valid claim',

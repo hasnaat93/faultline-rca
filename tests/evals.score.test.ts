@@ -810,7 +810,7 @@ describe('Report', () => {
 // The model eval runner (evals/run-model.ts): planning, result files, and the run loop with a fake liveRun
 // ---------------------------------------------------------------------------------------------
 
-describe('planPartA: order, gate and spend rules (plan section 4)', () => {
+describe('planPartA: order, gate and spend rules (spend rules)', () => {
   const none = new Set<string>();
 
   it('runs nothing while R3 is unrecorded, and says why', () => {

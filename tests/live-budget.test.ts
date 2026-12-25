@@ -13,7 +13,7 @@ import { emptyLog, readLog, writeLog } from '../scripts/lib/live-run';
 import { appendNote, parseArgs, RefusedError } from '../scripts/record';
 
 /**
- * The code added while recording (wave 4): the live budget, the budget line the claude-code driver
+ * The live budget, the budget line the claude-code driver
  * puts first in each prompt, the Part A planner that uses the measured cost of R5, and the
  * `--note-file` option that adds text to recordings/LOG.md (a hook blocks hand edits there).
  */
@@ -87,7 +87,7 @@ describe('planPartA with the measured cost of one fixture run', () => {
     expect(p.skipped.map((s) => s.id)).toEqual(['F4', 'F6', 'F7', 'F5']);
     expect(p.skipped.find((s) => s.id === 'F4')!.reason).toMatch(/would pass US\$4\.20/);
   });
-  it('without it the plan keeps its guess of 6 steps per run', () => {
+  it('without it the planner keeps its guess of 6 steps per run', () => {
     const p = planPartA({ done: none, spentUsd: 3.79, stepCostUsd: 0.0933 });
     expect(p.run).toEqual(['F3']);
   });

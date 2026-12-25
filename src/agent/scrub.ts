@@ -2,7 +2,7 @@ import { homedir, tmpdir, userInfo } from 'node:os';
 
 /**
  * Removes or detects anything that must never be committed: home-directory paths, temp-dir paths,
- * session ids, emails, key prefixes such as `sk-ant-`, `.claude` paths and the owner's OS user
+ * session ids, emails, key prefixes such as `sk-ant-`, `.claude` paths and the current OS user
  * name. The recorder (`scripts/record.ts`), `scripts/scrub-check.ts` and the tests all use these
  * patterns.
  *

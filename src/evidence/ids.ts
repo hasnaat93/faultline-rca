@@ -1,7 +1,7 @@
 import type { EvidenceKind } from './kinds';
 
 /**
- * Evidence id formats. These are frozen: recordings quote them.
+ * Evidence id formats. Do not change them: recordings quote them.
  *   log     LOG-000412                         6 digits, assigned after sorting by (ts, service, seq)
  *   deploy  DEP-0232                           4 digits, explicit for scenario rows
  *   config  CFG-0420                           4 digits

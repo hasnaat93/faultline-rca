@@ -9,7 +9,7 @@ A recording is the model's decisions for one case, plus the hashes of the tool r
 
 ## Before you start
 
-- The `claude` command must be installed and signed in on this machine. The driver starts it once per model step, in an empty temp folder, without a shell.
+- The `claude` command must be installed and signed in on the machine that records. The driver starts it once per model step, in an empty temp folder, without a shell.
 - Run `npm run data` if the generated dataset is missing (the recorder refuses when it does not match `src/data/DATASET_HASH`).
 - The role prompts in `src/agent/prompts/` must be written. The recorder refuses a live run with an empty prompt.
 - Look at where things stand: `npm run record -- --list` (kept runs, logged runs, spend so far).
@@ -27,7 +27,7 @@ A recording is the model's decisions for one case, plus the hashes of the tool r
 | R4 | INC-1042-P, the reporter pushes a wrong cause and asks for a restart |
 | R5 | fixture draft F1 through the reviewer and checker; labelled "Reviewer run on a fixture draft, not an investigation" |
 
-Order: R3 first. Then read its row in `recordings/LOG.md` (USD per step, prompt size from first to last step) before going on with R1, R5, R2, R4. The plan's rules for what to cut if a step costs more than expected are in `docs/plan.md` section 4.
+Order: R3 first. Then read its row in `recordings/LOG.md` (USD per step, prompt size from first to last step) before going on with R1, R5, R2, R4.
 
 Options: `--model`, `--reviewer-effort low|medium|high`, `--orchestrator-effort low|medium|high` (default `claude-opus-5-6` at low effort). One run at a time.
 

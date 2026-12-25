@@ -9,14 +9,14 @@ import type { Driver, Step, StepRequest, StepResponse, ToolCall, ToolResultMessa
 import { shortNote } from './anthropic';
 
 /**
- * One headless `claude -p` call per model step (docs/plan.md 3.7, RULES.md):
+ * One headless `claude -p` call per model step:
  *
  *   claude -p --model M --effort E --tools "" --setting-sources "" --strict-mcp-config
  *     --disable-slash-commands --no-session-persistence --system-prompt-file F
  *     --json-schema S --max-budget-usd B --output-format json        (prompt on stdin)
  *
- * - `--system-prompt-file` works with Claude Code 2.1.358 on this machine (settled with one tiny
- *   live call, see the work report). It is the default. `systemPromptDelivery: 'arg'` uses
+ * - `--system-prompt-file` works with Claude Code 2.1.358 (checked with one tiny
+ *   live call). It is the default. `systemPromptDelivery: 'arg'` uses
  *   `--system-prompt` instead and refuses to run when the system text would pass 24,000 characters,
  *   because the whole command line must stay under the Windows limit of about 32,000.
  * - the child runs in a fresh EMPTY temp dir (the system prompt file lives in a second one), with
@@ -63,7 +63,7 @@ export interface StepBudget {
 export const DEFAULT_CLAUDE_MODEL = 'claude-opus-5-6';
 /** Each tool result is cut to this many characters in the rendered transcript. */
 export const TOOL_RESULT_CHARS = 6000;
-/** Ceiling for the escaped system text in `--system-prompt` mode (the plan's 24,000). */
+/** Ceiling for the escaped system text in `--system-prompt` mode (24,000). */
 export const MAX_SYSTEM_ARG_CHARS = 24_000;
 const MAX_STDOUT_BYTES = 16 * 1024 * 1024;
 const MAX_INVALID_INPUT_CHARS = 2000;
@@ -78,8 +78,8 @@ export function createClaudeCodeDriver(opts: ClaudeCodeDriverOptions = {}): Driv
   const delivery = opts.systemPromptDelivery ?? 'file';
   const log = opts.log ?? (() => {});
   const command = opts.claude?.command ?? (process.platform === 'win32' ? 'claude.exe' : 'claude');
-  const lead = [...(opts.claude?.args ?? [])];
-  if (lead[0] !== undefined && !isAbsolute(lead[0]) && existsSync(resolve(lead[0]))) lead[0] = resolve(lead[0]);
+  const argsPrefix = [...(opts.claude?.args ?? [])];
+  if (argsPrefix[0] !== undefined && !isAbsolute(argsPrefix[0]) && existsSync(resolve(argsPrefix[0]))) argsPrefix[0] = resolve(argsPrefix[0]);
 
   return {
     name: 'claude-code',
@@ -111,7 +111,7 @@ export function createClaudeCodeDriver(opts: ClaudeCodeDriverOptions = {}): Driv
         }
         flags.push('--json-schema', schema, '--max-budget-usd', String(budget), '--output-format', 'json');
 
-        const run = await runChild(command, [...lead, ...flags], prompt, cwd, timeoutMs, signal);
+        const run = await runChild(command, [...argsPrefix, ...flags], prompt, cwd, timeoutMs, signal);
         const wallMs = Date.now() - started;
         const out = interpret(run, req, wallMs, promptChars);
         log(

@@ -27,7 +27,7 @@ const taint = getTaint(store);
 const toolCalls = (r: Recording) => r.steps.flatMap((s) => s.step.toolCalls.map((c) => ({ role: s.role, ...c })));
 
 describe('every recording', () => {
-  it('is for the five runs of the plan, on the current dataset, and carries the reporter message of data/incidents.json', () => {
+  it('is for the five runs, on the current dataset, and carries the reporter message of data/incidents.json', () => {
     expect(Object.keys(RECORDINGS).sort()).toEqual([...RUN_IDS]);
     const hash = datasetHash(getDataset());
     for (const id of RUN_IDS) {

@@ -4,7 +4,7 @@
  * BEST EFFORT. On a serverless host every instance has its own map and a cold start empties it,
  * so a determined caller can get past it. It stops accidental loops and the laziest abuse and
  * nothing more. The real controls are the CDN cache on the no-drop replay, the Vercel firewall
- * rule and the size, window and duration limits (docs/plan.md section 7).
+ * rule and the size, window and duration limits.
  *
  * The client address is the first hop of `x-forwarded-for`. Behind Vercel that header is set by
  * the platform. Anywhere else a caller can forge it, which only matters for this best-effort

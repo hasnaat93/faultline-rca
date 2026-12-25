@@ -3,7 +3,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 /**
- * Spend ledger for real model calls (docs/plan.md section 4). The shared cap is US$5 per project;
+ * Spend ledger for real model calls. The shared cap is US$5 per project;
  * the hard stop is US$4.50 and the recorder refuses to start a call past it. The file lives at
  * `evals/results/spend.json` and is written by scripts only (the hook blocks edits by hand).
  * Every function takes an optional file path so tests can use a temp file.

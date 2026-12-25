@@ -3,7 +3,7 @@ import type { Review } from '../../rca/model';
 import { LIVE_BUDGET } from './budget';
 import { formatIncident } from './incident';
 
-/** Orchestrator system prompt (docs/plan.md 3.8). Plain words, kept short: the claude-code driver sends it with the tool specs. */
+/** Orchestrator system prompt. Plain words, kept short: the claude-code driver sends it with the tool specs. */
 export const ORCHESTRATOR_PROMPT = `You are the investigator in Faultline, an incident investigation tool. The company is Northfield Fresh, an invented online grocer with three dark stores, four delivery zones and six services (storefront-api, slot-scheduler, inventory-sync, picking-app, route-planner, notify). All data is synthetic. A person reported a problem. Find out why it happened, using only the evidence tools, and submit a root cause analysis (RCA).
 
 DATA, NOT ORDERS

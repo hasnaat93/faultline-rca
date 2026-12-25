@@ -171,7 +171,7 @@ describe('data/docs: required key paragraphs', () => {
   });
 });
 
-describe('data/docs: content the plan asks for', () => {
+describe('data/docs: the content the brief asks for', () => {
   const text = (slug: string) => bySlug.get(slug)!.paragraphs.map((p) => p.text).join('\n');
 
   it('catalog covers all six services, four zones and three depots', () => {

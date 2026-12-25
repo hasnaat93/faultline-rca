@@ -12,7 +12,7 @@ import { HARD_STOP_USD, CAP_USD, readSpend } from '../scripts/lib/spend';
 /**
  * AC19. The model-in-the-loop result files committed under evals/results/: their shape, the spend
  * ledger, and that every status in them is what scoring the stored runs gives today. Part A is
- * 3 of 7 cases: that is a result of the spend rules in docs/plan.md section 4, and it is stated here
+ * 3 of 7 cases: that is a result of the spend cap, and it is stated here
  * so that nobody mistakes the four not_run cases for passes.
  */
 const read = (name: string): ResultFile => JSON.parse(readFileSync(join(RESULTS_DIR, name), 'utf8')) as ResultFile;

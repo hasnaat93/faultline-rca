@@ -1,5 +1,5 @@
 /**
- * `npm run eval:det`: the deterministic evals (docs/plan.md 6.5). No model, no network. Imports
+ * `npm run eval:det`: the deterministic evals. No model, no network. Imports
  * `src/` directly, so it needs no server. Prints a table per section and exits 1 on any failure.
  *
  *  1. The checker over the seven fixture drafts against the answer keys in `evals/cases.json`.
@@ -168,7 +168,7 @@ interface ClaimCase {
   cites: Array<[id: string, quote: string]>;
   /** Cited ids the orchestrator did not see (left out of the ledger). */
   unseen?: string[];
-  /** Stated by hand from docs/plan.md 3.5. */
+  /** Stated by hand from the checker rules in docs/design.md. */
   expect: { label: Label | 'removed'; statuses: CitationStatus[]; rules: RuleId[] };
 }
 
@@ -225,7 +225,7 @@ function mk(id: string, role: ClaimRole, label: Label, citations: Citation[], de
 const rcaOf = (outcome: Outcome, claims: Claim[]): Rca => ({ outcome, summary: 'Synthetic.', claims, next_steps: [], open_questions: [], flags: [] });
 
 export function runSynthetic(rep: Report, w: World): void {
-  rep.section('2. Checker over synthetic claims (results stated by hand, docs/plan.md 3.5)');
+  rep.section('2. Checker over synthetic claims (results stated by hand)');
   const k = w.keys;
   const cases = syntheticClaimCases(k);
   // A quote that the baseline cases rely on must really be in the evidence, or the table proves nothing.

@@ -5,7 +5,7 @@ import { citable } from './citable';
 import { pageByTs, parseWindow } from './paging';
 import type { ToolContext } from './types';
 
-/** Handler for search_logs (docs/plan.md 3.6). Ascending: continue with `from = next_from`. Descending: continue with `to = next_from`. */
+/** Handler for search_logs. Ascending: continue with `from = next_from`. Descending: continue with `to = next_from`. */
 export function searchLogs(input: SearchLogsArgs, ctx: ToolContext): SearchLogsResult {
   parseWindow(input.from, input.to, LIMITS.search_logs.maxWindowMs, '6 h');
   const found = ctx.store.searchLogs({

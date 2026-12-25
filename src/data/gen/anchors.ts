@@ -3,7 +3,7 @@ import type { Service, SeriesName, ZoneId } from '../schema';
 
 /**
  * Fixed times and facts the background traffic has to respect so it never contradicts the planted
- * incidents (docs/plan.md 3.4). The scenario owns the stories; this file only keeps the noise
+ * incidents. The scenario owns the stories; this file only keeps the noise
  * out of their way. Background data must never show a null profile, a zero-slot zone, a solver
  * timeout or a stale SKU.
  */

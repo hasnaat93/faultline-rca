@@ -594,7 +594,7 @@ describe('screen states and banners', () => {
       h(InvestigationView, { runs, runId, result: r, title: 'No delivery slots in Harbour Row', example: { status: 'none' }, onSelectRun: () => {}, onReplay: () => {}, replaying: false, replayNote: null }),
     );
 
-  it('the diverged banner has the wording of the plan and counts steps from 1', () => {
+  it('the diverged banner has the agreed wording and counts steps from 1', () => {
     const d = { seq: 1, role: 'orchestrator' as const, tool: 'list_changes', expectedHash: 'a', actualHash: 'b' };
     const text = divergedText(d);
     expect(text).toBe(

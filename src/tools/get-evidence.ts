@@ -3,7 +3,7 @@ import type { GetEvidenceResult } from '../contract/types';
 import { ToolInputError, type ToolContext } from './types';
 
 /**
- * Handler for get_evidence (docs/plan.md 3.6): the full canonical text of any existing id of
+ * Handler for get_evidence: the full canonical text of any existing id of
  * any kind. It is a lookup only. Whether the id counts as seen is decided by `ledgerIds`, which
  * returns nothing for this tool.
  */

@@ -177,7 +177,7 @@ describe('parseArgs', () => {
       expect(() => parseArgs(bad), JSON.stringify(bad)).toThrow(RefusedError);
     }
   });
-  it('maps R1 to R5 to the cases of plan section 4', () => {
+  it('maps R1 to R5 to their cases', () => {
     expect(RUN_CASES.R1).toMatchObject({ incidentId: 'INC-1042', mode: 'investigation' });
     expect(RUN_CASES.R2.incidentId).toBe('INC-1049');
     expect(RUN_CASES.R3.incidentId).toBe('INC-1057');

@@ -20,9 +20,7 @@ import { ToolInputError } from '@/tools/types';
  * AC5 registry wide, and the guard chain of `executeTool`. Every one of the nine evidence tools
  * goes through `executeTool`, never through a handler directly.
  *
- * Some tests need handlers that another work order writes (search_logs, get_log_context,
- * get_metric, list_changes) or a later slice (check_claim). Until those land they fail with an
- * `internal` error. Nothing here tolerates that.
+ * A handler that is missing fails with an `internal` error. Nothing here tolerates that.
  */
 const { dataset, keys } = generateDataset();
 const store = createStore(dataset);

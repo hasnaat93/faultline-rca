@@ -23,7 +23,7 @@ import type { StepRequest, TranscriptMessage } from '@/agent/types';
 
 /**
  * AC12, claude-code half. The driver spawns `tests/fake-claude.mjs` (through node, no shell) in
- * place of `claude`. The real CLI is covered only by the live probe described in the work report.
+ * place of `claude`. The real CLI is not run by the test suite.
  */
 
 const FAKE = fileURLToPath(new URL('./fake-claude.mjs', import.meta.url));
@@ -262,8 +262,7 @@ describe('long prompts and the system prompt', () => {
     expect(records()).toHaveLength(0);
   });
 
-  // The role prompts are written by another work order. Until they exist, a documented allowance
-  // stands in; once `systemPromptFor` works, the real prompt is measured too.
+  // A fixed allowance stands in for the role prompt, and the real prompt is measured too.
   const ROLE_PROMPT_ALLOWANCE = 10_000;
   for (const role of ['orchestrator', 'reviewer'] as const) {
     it(`${role}: compact system plus tool spec stays under ${MAX_SYSTEM_ARG_CHARS} escaped characters`, () => {

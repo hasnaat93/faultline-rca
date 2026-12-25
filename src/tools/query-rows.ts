@@ -45,7 +45,7 @@ export function policyError(reason: string | undefined, input: unknown): ToolInp
   return new ToolInputError(deniedInputField(input), reason ?? 'Policy: not allowed', 'policy_denied');
 }
 
-/** Handler for query_rows (docs/plan.md 3.6). */
+/** Handler for query_rows. */
 export function queryRows(input: QueryRowsArgs, ctx: ToolContext): QueryRowsResult {
   const denial = checkInputPolicy('query_rows', input);
   if (denial) throw policyError(denial.reason, input);

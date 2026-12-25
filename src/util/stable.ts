@@ -27,8 +27,3 @@ function sortKeys(v: unknown): unknown {
 export function cmp(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
-
-/** Marks a stub that a work order has to fill in. Never ship a call to this. */
-export function notImplemented(what: string): never {
-  throw new Error(`not implemented yet: ${what}`);
-}

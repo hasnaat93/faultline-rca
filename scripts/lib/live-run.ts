@@ -139,7 +139,7 @@ const LOG_INTRO = [
   '',
   'Written by `npm run record` (scripts/record.ts) and never edited by hand. Every live run is listed here, kept or discarded, with the reason. Spend is in `evals/results/spend.json`.',
   '',
-  'A new generation starts when the dataset hash or the tool-spec hash changes (docs/plan.md 3.2, freeze point). Recordings of an older generation are not replayable against newer data. The prompt hash is logged per run: a prompt fix between attempts is allowed, a better-looking answer is not a reason to run again.',
+  'A new generation starts when the dataset hash or the tool-spec hash changes. Recordings of an older generation are not replayable against newer data. The prompt hash is logged per run: a prompt fix between attempts is allowed, a better-looking answer is not a reason to run again.',
   '',
   '`tokens in` counts input, cache-read and cache-creation tokens. `USD per step` is the total of the costs the `claude` CLI reported, divided by the steps; a step that failed and was retried reports no cost, so the ledger may be slightly low.',
 ].join('\n');
@@ -396,7 +396,7 @@ export async function liveRun(spec: LiveRunSpec): Promise<LiveRunResult> {
 
   if (!dryRun) {
     for (const role of ['orchestrator', 'reviewer'] as const) {
-      if (roles.systemPromptFor(role).trim().length < MIN_PROMPT_CHARS) throw new Error(`the ${role} system prompt is empty or a stub: write src/agent/prompts first`);
+      if (roles.systemPromptFor(role).trim().length < MIN_PROMPT_CHARS) throw new Error(`the ${role} system prompt is empty`);
     }
   }
 

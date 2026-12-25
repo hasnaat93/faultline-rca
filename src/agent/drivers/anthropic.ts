@@ -3,7 +3,7 @@ import { DriverError } from '../types';
 import type { Driver, Step, StepRequest, StepResponse, ToolCall, ToolResultMessage, Usage } from '../types';
 
 /**
- * Official Anthropic SDK, Messages API, manual tool-use loop (docs/plan.md 3.7).
+ * Official Anthropic SDK, Messages API, manual tool-use loop.
  *
  * STATUS: contract-tested against a fake HTTP server (tests/fake-anthropic.ts,
  * tests/anthropic.contract.test.ts). It has NOT been run against the live API: no API key was

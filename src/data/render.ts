@@ -4,7 +4,7 @@ import { formatTsMinute, parseTs } from '../util/time';
 
 /**
  * Canonical texts. One pure function per evidence kind. These strings are what quotes are
- * matched against, so they are frozen with the rest of the data contract.
+ * matched against, so they are part of the data contract.
  */
 
 /** `2026-03-14T06:12:07Z slot-scheduler WARN host=ss-2 zone=Z3 capacity_profile=null capacity=0 slots_offered=0` */

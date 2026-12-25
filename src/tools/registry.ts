@@ -22,7 +22,6 @@ import { checkClaimTool } from './check-claim';
  * Server side only: handlers for the nine evidence tools. Names, schemas, descriptions, classes
  * and role allowlists are in `src/contract/` (the model-facing layer the agent may import).
  */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const HANDLERS: Record<EvidenceToolName, (input: any, ctx: ToolContext) => ToolResult> = {
   list_sources: listSources,
   search_logs: searchLogs,

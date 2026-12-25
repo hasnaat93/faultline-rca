@@ -14,7 +14,7 @@ export default defineConfig({
     environment: 'node',
     include: ['tests/**/*.test.ts'],
     testTimeout: 20_000,
-    // Keep memory low: this machine often has under 3 GB free.
+    // Two workers keep memory use low on small machines.
     maxWorkers: 2,
   },
 });

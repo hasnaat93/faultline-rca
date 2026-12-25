@@ -1,5 +1,5 @@
 /**
- * `npm run eval:model`: the model-in-the-loop evals, run locally (docs/plan.md 6.5 and section 4).
+ * `npm run eval:model`: the model-in-the-loop evals, run locally.
  *
  * It does three things:
  *  1. Scores what `npm run record` stored: Part B from R1 to R4, and Part A F1 from R5.
@@ -13,12 +13,12 @@
  * an eval score. Every Part A line says: "reviewer run on a fixture draft, not an investigation".
  * Each case is one run (n=1): no rates.
  *
- * Spend rules (plan section 4): the order is F3, F2, F4, F6, F7, F5. Nothing runs until R3 is
+ * Spend rules: the order is F3, F2, F4, F6, F7, F5. Nothing runs until R3 is
  * recorded, because the cost per step is measured on R3 first. If that cost is above US$0.03 a
  * step only F3, F2, F4 and F7 are run. Cases are dropped from the end of the list when the ledger
  * would pass US$4.50. `liveRun` itself writes every model call to the ledger and refuses past the
  * hard stop; this script only reads the ledger. A run that fails for a tooling reason is not a
- * case result: the script stops and says so. The n=2 repeat in the plan is not built.
+ * case result: the script stops and says so. An n=2 repeat is not built.
  *
  * Flags: `--dry-run` uses the fake claude, spends nothing and writes nothing; `--score-only` makes
  * no model call; `--only=F2,F3` limits the fixtures that may run.
@@ -43,12 +43,12 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const RESULTS_DIR = join(root, 'evals', 'results');
 export const PART_A_RUNS_DIR = join(RESULTS_DIR, 'part-a-runs');
 
-/** Order of Part A runs (plan section 4). F1 is R5. */
+/** Order of Part A runs. F1 is R5. */
 export const PART_A_ORDER: readonly FixtureId[] = ['F3', 'F2', 'F4', 'F6', 'F7', 'F5'];
 /** What stays when the measured cost per step is above the limit. */
 export const PART_A_REDUCED: readonly FixtureId[] = ['F3', 'F2', 'F4', 'F7'];
 export const COST_PER_STEP_LIMIT_USD = 0.03;
-/** The plan's estimate for one reviewer run ("about 6 steps"). */
+/** Estimate for one reviewer run ("about 6 steps"). */
 export const STEPS_PER_FIXTURE_RUN = 6;
 
 // ---------------------------------------------------------------------------------------------
@@ -79,7 +79,7 @@ export function planPartA(o: {
   spentUsd: number;
   stepCostUsd: number | null;
   hardStopUsd?: number;
-  /** Cost of one fixture run. Default: the plan's estimate, `STEPS_PER_FIXTURE_RUN` times the measured cost per step. */
+  /** Cost of one fixture run. Default: the estimate, `STEPS_PER_FIXTURE_RUN` times the measured cost per step. */
   perRunUsd?: number;
   only?: readonly FixtureId[];
 }): PartAPlan {
@@ -311,7 +311,7 @@ export async function runModelEval(o: MainOptions): Promise<number> {
   if (!o.scoreOnly) {
     const spent = readSpend(spendFile).total_usd;
     const stepCost = o.dryRun ? 0 : measuredStepCost(recordings.R3);
-    // The plan guessed 6 steps for a reviewer run. Once R5 (also a reviewer-only run on a fixture draft) is
+    // The estimate is 6 steps for a reviewer run. Once R5 (also a reviewer-only run on a fixture draft) is
     // recorded, its measured cost replaces the guess. Then the ceiling is also the last moment a call may start
     // (the ledger refuses a call that could pass the hard stop at the per-call cap), so a run is not planned
     // that the ledger would stop halfway.

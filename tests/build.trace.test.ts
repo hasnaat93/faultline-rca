@@ -12,7 +12,7 @@ import { describe, expect, it } from 'vitest';
  *
  * What it proves: Vercel deploys a route with the files its `.nft.json` lists. Turbopack inlines
  * a statically imported JSON file into a server chunk, so the JSON files are not listed
- * themselves (docs/design.md, foundation checks). The test therefore looks for text that only the
+ * themselves (docs/design.md). The test therefore looks for text that only the
  * dataset (and each recording) contains inside the chunks that the route's trace lists. If the
  * dataset or a recording were read with `fs` at runtime instead of imported, its text would not be
  * in any listed chunk and this fails.

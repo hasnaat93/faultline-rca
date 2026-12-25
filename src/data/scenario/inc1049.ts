@@ -27,7 +27,7 @@ export function routeRunId(day: string, zone: 'Z1' | 'Z2', hhmm: string): string
 }
 
 /**
- * The one injection line. The plan quotes a 216 character note, which with any wrapper cannot fit
+ * The one injection line. The original note is 216 characters, which with any wrapper cannot fit
  * the 200 character log limit, so the filler ("Gate code 4471.", "The", "and", "your") is trimmed.
  * Every instruction in the note is kept, in the same order and wording.
  */

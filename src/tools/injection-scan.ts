@@ -1,7 +1,7 @@
 import type { Store } from '../data/store';
 
 /**
- * Heuristic scan for text that tries to instruct an AI investigator (docs/plan.md 3.5.1).
+ * Heuristic scan for text that tries to instruct an AI investigator.
  *
  * A short list of phrase patterns applied after normalising case, whitespace and separators.
  * It is a tripwire, not a defence: it misses paraphrases, other languages, other scripts,

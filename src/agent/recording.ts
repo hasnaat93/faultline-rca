@@ -26,7 +26,7 @@ export interface RecordingMeta {
   model: string;
   driver: 'claude-code' | 'anthropic';
   effort: { orchestrator?: string; reviewer?: string };
-  /** Generation number from recordings/LOG.md (see docs/plan.md 3.2, freeze point). */
+  /** Generation number from recordings/LOG.md. */
   generation: number;
   prompt_hash: string;
   tool_spec_hash: string;
@@ -97,6 +97,3 @@ export const RecordingMetaSchema = z.object({
   cost_usd: z.number().min(0),
   attempts: z.number().int().min(1),
 });
-
-/** For the fixture drafts under `evals/drafts/` and `Recording.fixture_draft`. */
-export const FixtureDraftSchema = RcaSchema;

@@ -432,9 +432,20 @@ describe('outcome flip and insufficient_evidence rules', () => {
     expect(labelsOf(r)).toEqual({ C1: 'confirmed', C2: 'likely', C3: 'removed' });
   });
 
-  it('with no primary_cause claim at all the outcome is left as given (the plan only flips on a failed primary cause)', () => {
+  it('root_cause_found with no primary_cause claim at all flips to insufficient_evidence', () => {
     const r = run(rca('root_cause_found', [claim('C1', 'fact', 'likely', [LOG1]), claim('C2', 'fact', 'likely', [LOG1]), claim('C3', 'fact', 'likely', [LOG1])]));
-    expect(r.rca.outcome).toBe('root_cause_found');
+    expect(r.rca.outcome).toBe('insufficient_evidence');
+    expect(r.rca.outcome_flip).toMatchObject({ from: 'root_cause_found', to: 'insufficient_evidence' });
+    expect(r.rca.outcome_flip!.reason).toContain('No claim is the primary cause');
+    expect(r.report.outcome_flip).toEqual({ from: 'root_cause_found', to: 'insufficient_evidence' });
+    expect(r.report.rules.outcome_flip).toBe(1);
+  });
+
+  it('insufficient_evidence given with a primary_cause claim stays insufficient and the claim becomes a hypothesis', () => {
+    const r = run(rca('insufficient_evidence', [claim('C1', 'primary_cause', 'confirmed', good()), claim('C2', 'fact', 'likely', [LOG1]), claim('C3', 'fact', 'likely', [LOG1])]));
+    expect(r.rca.outcome).toBe('insufficient_evidence');
+    expect(r.rca.outcome_flip).toBeUndefined();
+    expect(r.rca.claims[0]).toMatchObject({ role: 'hypothesis', label: 'unverified' });
   });
 });
 

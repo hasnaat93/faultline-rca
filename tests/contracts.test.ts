@@ -11,7 +11,7 @@ import { createRng } from '@/data/rng';
 import { sha256Hex, stableStringify } from '@/util/stable';
 import { metricIndex, metricTs } from '@/util/time';
 
-describe('foundation contracts', () => {
+describe('contracts', () => {
   it('formats and recognises evidence ids', () => {
     expect(logId(412)).toBe('LOG-000412');
     expect(kindOfId('LOG-000412')).toBe('log');

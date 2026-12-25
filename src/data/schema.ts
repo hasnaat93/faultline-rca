@@ -1,6 +1,5 @@
 /**
- * Data contracts for the synthetic Northfield Fresh dataset. Frozen after the first recording
- * (see docs/plan.md 3.2, freeze point). Everything here is invented.
+ * Data contracts for the synthetic Northfield Fresh dataset. Everything here is invented.
  */
 
 export const SERVICES = [

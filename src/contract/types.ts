@@ -76,7 +76,7 @@ export interface CheckClaimResult {
   valid_kinds: number;
   given: Label;
   result: Label | 'removed';
-  /** The rule from docs/plan.md 3.5 that applied, quoted. Never says the claim is true. */
+  /** The checker rule that applied, quoted. Never says the claim is true. */
   rule: string;
   note: string;
 }

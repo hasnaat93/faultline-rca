@@ -1,5 +1,5 @@
 /**
- * Scoring of the model evals (docs/plan.md 6.5). No model judge: every rule is a test on claim
+ * Scoring of the model evals. No model judge: every rule is a test on claim
  * ids, labels, roles, citation statuses and objection types, with the answer keys in
  * `evals/cases.json`. Nothing here reads a file, a store or the network, and nothing throws on a
  * bad run: a missing final RCA or review is a fail with a reason.

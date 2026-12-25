@@ -11,7 +11,7 @@ import { systemPromptFor } from './roles';
 import type { Divergence, Driver, PipelineMode, PipelineResult, Role, RunState, TraceStep, TranscriptMessage, Usage } from './types';
 
 /**
- * One investigation (docs/plan.md 3.1):
+ * One investigation:
  *  1. orchestrator loop -> submit_rca (the draft)
  *  2. reviewer loop in a fresh context (incident report and draft only) -> submit_review
  *  3. orchestrator revises once -> submit_rca

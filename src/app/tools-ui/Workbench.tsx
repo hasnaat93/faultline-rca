@@ -101,7 +101,6 @@ export function Workbench(): ReactNode {
     return () => {
       for (const ac of Object.values(pending)) ac?.abort();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const setForm = (next: ToolForm) => setForms((f) => ({ ...f, [next.tool]: next }));

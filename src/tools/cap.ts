@@ -6,7 +6,7 @@ export function serializedLength(result: unknown): number {
 }
 
 /**
- * Output cap (docs/plan.md 3.6). Total serialised output is at most `LIMITS.OUTPUT_CAP_CHARS`
+ * Output cap. Total serialised output is at most `LIMITS.OUTPUT_CAP_CHARS`
  * (6,000). `build` turns a list of items into the full result. If the result for all items fits,
  * it is returned as built (so a `truncated` flag the handler set itself is kept). Otherwise whole
  * items are dropped from the END until the result, now carrying `truncated: true` and

@@ -10,7 +10,7 @@ import type { LiveRunResult, LiveRunSpec, LogEntry, LogModel, RecordingPaths } f
 import { readSpend, HARD_STOP_USD, CAP_USD } from './lib/spend';
 
 /**
- * `npm run record -- R3` records one model run with the `claude-code` driver (docs/plan.md 4).
+ * `npm run record -- R3` records one model run with the `claude-code` driver.
  *
  *   npm run record -- --list
  *   npm run record -- R3                      first attempt of R3

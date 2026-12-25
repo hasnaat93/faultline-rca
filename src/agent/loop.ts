@@ -27,7 +27,7 @@ import {
  * One role's agent loop. The repo owns it: it asks the driver for the next step (tool calls or
  * final), validates each input against its schema, runs the tool through the policy check and
  * the MCP client, appends the result, and repeats within step, tool-call, time and retry limits.
- * Docs/plan.md 3.6 and 3.7 have the exact rules. No module under `src/agent/` imports `src/tools/`
+ * No module under `src/agent/` imports `src/tools/`
  * (checked by `agent.mcp-only.test.ts`). The loop uses only `src/contract/` (`specsForRole`,
  * `decide`, `ledgerIds`, the tool schemas) and reaches evidence only through the `EvidenceClient`.
  *

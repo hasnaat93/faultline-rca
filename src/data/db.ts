@@ -13,7 +13,7 @@ import type { Cell, Dataset, Row } from './schema';
  *   Denied columns (`TABLES[t].denied`) are never loaded. No query can reach them because they
  *   are not in the database at all. The authorizer would refuse them anyway.
  *
- * Two layers stop unsafe SQL (the verified facts in docs/plan.md section 0: `query_only` did not
+ * Two layers stop unsafe SQL (checked by experiment: `query_only` did not
  * block ATTACH, and node:sqlite has no way to interrupt a query, so a 3-way join never ends):
  *   1. A text guard (`guardUserSql`): one SELECT, no JOIN, no comma join, no CTE, no compound
  *      select, no comments, no semicolons inside. It exists because the authorizer cannot see a

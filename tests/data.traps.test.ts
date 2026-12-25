@@ -10,7 +10,7 @@ import { METRIC_ID_RE, ROW_ID_RE, kindOfId } from '@/evidence/ids';
 import { METRIC_POINTS, metricIndex, metricTs } from '@/util/time';
 
 /**
- * AC2: every planted trap exists and has its planted properties (docs/plan.md 3.4). All checks run
+ * AC2: every planted trap exists and has its planted properties. All checks run
  * on the generated dataset and its keys, by invariant, never by hard-coded log numbers.
  */
 

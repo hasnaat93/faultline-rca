@@ -6,7 +6,7 @@ import { pageByTs, parseWindow } from './paging';
 import type { ToolContext } from './types';
 
 /**
- * Handler for list_changes (docs/plan.md 3.6): deploys and config changes merged by ts then id,
+ * Handler for list_changes: deploys and config changes merged by ts then id,
  * at most `limit` (20) per call. If more exist, or the cap drops items, `next_from` is the ts to
  * continue from (`from = next_from`).
  */

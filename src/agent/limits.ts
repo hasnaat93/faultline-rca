@@ -1,4 +1,4 @@
-/** Loop limits (docs/plan.md 3.6). One place; tests and the loop both import it. */
+/** Loop limits. One place; tests and the loop both import it. */
 export interface Limits {
   /** Model steps per role phase. */
   orchestratorSteps: number;

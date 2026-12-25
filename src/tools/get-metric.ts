@@ -24,7 +24,7 @@ function compactLabel(ts: string): string {
 }
 
 /**
- * Handler for get_metric (docs/plan.md 3.6).
+ * Handler for get_metric.
  *
  * Buckets start at `from` and are `step` long; the last one is cut at `to` (exclusive). The value
  * of a bucket is its last non-null 5 minute point, and the bucket is labelled with that point's

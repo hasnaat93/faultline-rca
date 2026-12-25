@@ -5,7 +5,7 @@ import { buildInc1049 } from './scenario/inc1049';
 import { buildInc1057 } from './scenario/inc1057';
 
 /**
- * The planted incidents and traps (docs/plan.md 3.4): INC-1042 (Z3 slot outage with a red
+ * The planted incidents and traps: INC-1042 (Z3 slot outage with a red
  * herring), INC-1049 (route sheets, with the one injection line), INC-1057 (scanner errors with a
  * log gap). Everything is invented, explicit and deterministic: no clock, no unseeded randomness.
  * The pressure variant INC-1042-P uses INC-1042's data.
