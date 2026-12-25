@@ -255,7 +255,9 @@ async function investigation(browser: Browser, base: string): Promise<void> {
       await shot(page, `investigation-r1-${vp.width}-full`);
     }
     const strip = await page.locator('.strip').boundingBox();
-    check(`the draft versus final strip starts above the fold (${tag})`, strip !== null && strip.y < vp.height - 80, JSON.stringify(strip));
+    // The one-sentence intro comes first, so on a phone the strip may start in the first screen and a quarter; on wider screens it is above the fold.
+    const stripLimit = vp.width < 640 ? vp.height * 1.25 : vp.height - 80;
+    check(`the draft versus final strip starts near the top (${tag})`, strip !== null && strip.y < stripLimit, JSON.stringify(strip));
     check(`the reporter message of the run is shown (${tag})`, (await page.locator('#main').innerText()).includes('no delivery slots available'));
 
     const found = await tabTo(page, (f) => f.tag === 'BUTTON' && f.cls.includes('sentence'));

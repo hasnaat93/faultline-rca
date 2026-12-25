@@ -123,6 +123,8 @@ function Investigation() {
           if (mine !== serial.current) return;
           setReplay({ status: 'ready', result: r });
           setReplayNote(replayNoteText(r, drop));
+          // The divergence banner and the note are at the top of the page, and the control that asked is at the bottom.
+          if (drop.length > 0) window.scrollTo({ top: 0 });
         })
         .catch((e: unknown) => {
           if (mine === serial.current) setReplayNote(`Replay failed (code ${describe(e).code}). ${describe(e).message}`);

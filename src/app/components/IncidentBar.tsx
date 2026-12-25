@@ -4,7 +4,6 @@ import { useId, useRef, useState } from 'react';
 import type { RunSummary } from '../api-types';
 import { formatCost, formatTokens } from '../ui-lib/format';
 import { useOverflow } from '../ui-lib/hooks';
-import { ReplayWithout } from './ReplayWithout';
 import { runOptionText } from '../ui-lib/runs';
 
 export interface IncidentBarProps {
@@ -16,15 +15,13 @@ export interface IncidentBarProps {
   message: string | null;
   onSelectRun: (id: string) => void;
   onReplay: (drop?: readonly string[]) => void;
-  /** Evidence ids the RCA of this run cites; offered for "Replay without some evidence". */
-  citedIds?: readonly string[];
   replaying: boolean;
   /** Result of the last replay, announced politely. */
   replayNote: string | null;
 }
 
 /** Incident id and title, the reporter's message (two lines, expandable), the run selector and the provenance line with the Replay button. */
-export function IncidentBar({ runs, runId, incidentId, title, message, onSelectRun, onReplay, citedIds = [], replaying, replayNote }: IncidentBarProps) {
+export function IncidentBar({ runs, runId, incidentId, title, message, onSelectRun, onReplay, replaying, replayNote }: IncidentBarProps) {
   const [open, setOpen] = useState(false);
   const msgRef = useRef<HTMLParagraphElement>(null);
   const overflow = useOverflow(msgRef, message);
@@ -97,7 +94,6 @@ export function IncidentBar({ runs, runId, incidentId, title, message, onSelectR
           </dl>
         )}
         <p className="small muted provenance-note">The tools and the checker run again on every replay. Only the model's decisions are recorded.</p>
-        <ReplayWithout key={runId} ids={citedIds} busy={replaying} onReplay={onReplay} />
         <p className="small replay-note" role="status" aria-live="polite">
           {replayNote}
         </p>

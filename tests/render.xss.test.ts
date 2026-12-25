@@ -654,7 +654,7 @@ describe('screen states and banners', () => {
     expect(runOptionText({ run_id: 'R9', incident_id: 'INC-1' })).toBe('INC-1 (R9)');
   });
 
-  it('the incident bar offers the cited items for a replay without evidence, and nothing when none are cited', () => {
+  it('the screen offers the cited items for a replay without evidence, and nothing when none are cited', () => {
     const html = view(result(struckScenario()));
     expect(html).toContain('Replay without some evidence');
     expect(html).toContain('DEP-0232');

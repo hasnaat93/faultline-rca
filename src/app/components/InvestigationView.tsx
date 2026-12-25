@@ -13,6 +13,7 @@ import { DraftVsFinal, SecondExample, type ExampleState } from './DraftVsFinal';
 import { EvidencePanel } from './EvidencePanel';
 import { IncidentBar } from './IncidentBar';
 import { OutcomeLine } from './OutcomeLine';
+import { ReplayWithout } from './ReplayWithout';
 import { ReviewerTab } from './ReviewerTab';
 import { StepsTab } from './StepsTab';
 
@@ -231,7 +232,6 @@ export function InvestigationView(props: InvestigationViewProps) {
         message={incidentMessage}
         onSelectRun={onSelectRun}
         onReplay={onReplay}
-        citedIds={ids}
         replaying={replaying}
         replayNote={replayNote}
       />
@@ -337,6 +337,7 @@ export function InvestigationView(props: InvestigationViewProps) {
         )}
       </div>
       {isCleanRun(result) && <SecondExample example={example} onOpenRun={onSelectRun} />}
+      <ReplayWithout key={runId} ids={ids} busy={replaying} onReplay={onReplay} />
     </>
   );
 }
