@@ -18,6 +18,7 @@ export function GET(): Response {
         run_id: id,
         incident_id: rec.incident.id,
         title: rec.incident.title,
+        reporter_message: rec.incident.reporter_message,
         label: rec.meta.label,
         meta: rec.meta,
         state: rec.state,

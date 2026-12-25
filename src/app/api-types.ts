@@ -25,6 +25,8 @@ export interface RunSummary {
   run_id: string;
   incident_id: string;
   title: string;
+  /** The reporter's message as stored in the recording (tests/recordings.outcomes.test.ts checks it equals data/incidents.json). */
+  reporter_message: string;
   label: string;
   meta: RecordingMeta;
   state: string;

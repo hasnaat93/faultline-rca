@@ -12,7 +12,7 @@ vi.mock('@/app/api/_lib/replay-wiring', () => ({ replayRun }));
 
 const rec = vi.hoisted(() => (id: string, title: string) => ({
   meta: { run_id: id, label: `label ${id}` },
-  incident: { id: `INC-${id}`, title },
+  incident: { id: `INC-${id}`, title, reporter_message: `message ${id}` },
   state: 'completed',
   ledgers: { orchestrator: [], reviewer: [] },
 }));
@@ -95,7 +95,7 @@ describe('healthz and runs', () => {
     expect(res.status).toBe(200);
     const body = (await res.json()) as { runs: Array<{ run_id: string; incident_id: string; title: string; label: string; state: string }> };
     expect(body.runs.map((r) => r.run_id)).toEqual(['R1', 'R2']);
-    expect(body.runs[0]).toMatchObject({ incident_id: 'INC-R1', title: 'first', label: 'label R1', state: 'completed' });
+    expect(body.runs[0]).toMatchObject({ incident_id: 'INC-R1', title: 'first', reporter_message: 'message R1', label: 'label R1', state: 'completed' });
   });
 
   it('runs is an empty list when there are no recordings', async () => {
