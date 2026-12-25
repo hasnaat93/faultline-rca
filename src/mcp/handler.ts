@@ -162,6 +162,11 @@ export function createHandler(store: Store, options: HandlerOptions = {}): McpFe
           parsed = undefined; // the transport answers a body that is not JSON
         }
         if (Array.isArray(parsed)) return jsonError(400, -32600, 'Batch requests are not supported: send one message per request');
+        // The SDK's not-found message repeats the tool name. Only a short plain name is passed on, so no caller text is reflected.
+        const called = (parsed as { method?: unknown; params?: { name?: unknown } } | undefined);
+        if (called?.method === 'tools/call' && !(typeof called.params?.name === 'string' && /^[a-z_]{1,40}$/.test(called.params.name))) {
+          return jsonError(400, -32602, 'Unknown tool');
+        }
         const headers = new Headers(request.headers);
         headers.delete('content-length');
         const once = new Request(request.url, { method: 'POST', headers, body: text });

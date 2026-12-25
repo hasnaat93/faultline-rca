@@ -6,7 +6,7 @@
 // target file is inside `recordings/` or `evals/results/` of this repository, and exits 0 otherwise.
 //
 // Traces are written only by `npm run record`, `npm run eval:model` and `npm run eval:det`, which
-// run outside Claude Code and so are not subject to this hook. Not covered: shell commands (the
+// run outside Claude Code and so are not subject to this hook. Not covered: shell commands, 8.3 short names such as `RECORD~1` (the
 // matcher in .claude/settings.json is the four file tools) and symbolic links.
 //
 // Paths are compared after turning backslashes into slashes, resolving `.` and `..` against the
@@ -22,7 +22,9 @@ const WRITE_TOOLS = new Set(['Edit', 'Write', 'MultiEdit', 'NotebookEdit']);
 
 /** `C:\a\b` -> `c:/a/b`; Git Bash `/c/a/b` -> `c:/a/b`; everything lower-cased with `.` and `..` resolved. */
 function normalise(p, cwd) {
-  const slash = (s) => s.replace(/\\/g, '/').replace(/^\/([A-Za-z])(?=\/|$)/, '$1:');
+  // Windows drops trailing dots and spaces from each name and accepts the `\\?\` prefix, so `recordings./x` is `recordings/x`.
+  const dropTrailing = (s) => s.split('/').map((seg) => (seg === '.' || seg === '..' ? seg : seg.replace(/[. ]+$/, ''))).join('/');
+  const slash = (s) => dropTrailing(s.replace(/\\/g, '/').replace(/^\/\/\?\//, '').replace(/^\/([A-Za-z])(?=\/|$)/, '$1:'));
   let s = slash(p);
   const absolute = /^[A-Za-z]:\//.test(s) || s.startsWith('/');
   if (!absolute) s = `${slash(cwd)}/${s}`;

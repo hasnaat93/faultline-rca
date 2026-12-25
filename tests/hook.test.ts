@@ -33,6 +33,9 @@ describe('protect-traces hook: blocked', () => {
     ['upper-case folder name', 'Write', { file_path: 'Recordings/Run-R1.json', content: '{}' }],
     ['the index file', 'Edit', { file_path: 'recordings/index.ts', old_string: 'a', new_string: 'b' }],
     ['the folder itself', 'Write', { file_path: 'evals/results', content: '' }],
+    ['a trailing dot, which Windows drops', 'Write', { file_path: 'recordings./x.json', content: '{}' }],
+    ['a trailing space in the folder name', 'Write', { file_path: 'evals/results /x.json', content: '{}' }],
+    ['the extended-length prefix', 'Write', { file_path: `\\\\?\\${join(ROOT, 'recordings', 'x.json')}`, content: '{}' }],
     ['a nested new folder', 'Write', { file_path: 'evals/results/old/2026/x.json', content: '' }],
   ];
   for (const [name, tool, input] of blocked) {

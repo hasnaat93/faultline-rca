@@ -179,6 +179,16 @@ describe('AC6: invalid input and policy', () => {
     expect(out.isError).toBe(true);
   });
 
+  it('a tool name with odd characters or great length is refused without being echoed', async () => {
+    for (const name of ['x\n<script>alert(1)</script>', 'a'.repeat(5000), 42, null]) {
+      const res = await handler.fetch(post({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: {} } }));
+      const text = await res.text();
+      expect(res.status).toBe(400);
+      expect(text).not.toContain('script');
+      expect(text.length).toBeLessThan(300);
+    }
+  });
+
   it('a non-object argument is refused before the wire', async () => {
     const c = await connect('public');
     const before = c.callCount;
