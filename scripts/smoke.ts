@@ -379,8 +379,9 @@ async function workbenchAndCheck(browser: Browser, base: string): Promise<void> 
     const remove = c.page.getByRole('button', { name: 'Remove one citation' });
     const citations = async (): Promise<number> => Number(/Citations \((\d+)\)/.exec(await c.page.locator('#main').innerText())?.[1] ?? '0');
     for (let n = 0; n < 8 && (await citations()) > 1; n += 1) {
+      const before = await citations();
       await remove.click();
-      await c.page.waitForFunction((k) => document.body.innerText.includes(`Citations (${k})`), (await citations()) - 1);
+      await c.page.waitForFunction((k) => document.body.innerText.includes(`Citations (${k})`), before - 1);
     }
     const removed = await verdict();
     check(`/check: with only the fabricated quote left the claim is removed ${tag}`, /^Removed: /.test(removed) && (await c.page.getByText('quote not found').count()) > 0, `${removed} | citations ${await citations()}`);
