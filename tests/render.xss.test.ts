@@ -464,6 +464,34 @@ describe('draft versus final strip', () => {
     expect(CLEAN_TEXT).toBe('Reviewer approved. The checker changed nothing in this run.');
   });
 
+  it('an approved run where the checker rejected a citation but kept every label does not read as clean', () => {
+    const draft = emptyRca({
+      claims: [
+        {
+          id: 'C1',
+          text: 'Z3 had no profile and the scheduler treats that as zero capacity.',
+          role: 'primary_cause',
+          label: 'confirmed',
+          citations: [
+            { evidence_id: 'LOG-006067', quote: 'zone=Z3 capacity_profile=null capacity=0 slots_offered=0' },
+            { evidence_id: 'DEP-0232', quote: 'a zone with a missing capacity profile now gets capacity 0' },
+            { evidence_id: 'DEP-9999', quote: 'not a real item' },
+          ],
+        },
+      ],
+    });
+    const built = build(draft, draft, { verdict: 'approve', objections: [], checked: ['C1'] }, { ledger: ['LOG-006067', 'DEP-0232'] });
+    const r = result(built);
+    expect(r.check!.counts).toEqual({ kept: 1, downgraded: 0, removed: 0 });
+    expect(r.check!.claims[0]!.citation_statuses).toContain('unknown_id');
+    const strip = buildStrip(r);
+    expect(strip.kind).toBe('compared');
+    const html = renderToStaticMarkup(h(DraftVsFinal, { result: r }));
+    expect(html).not.toContain(CLEAN_TEXT);
+    expect(html).toContain('The checker rejected 1 citation (unknown_id); labels unchanged.');
+    expect(isCleanRun(r)).toBe(true);
+  });
+
   it('a clean run shows the fixture-draft strike as its second example, labelled, and not inside the strip', () => {
     const fixture = fixtureScenario();
     const example = { status: 'ready' as const, runId: 'R5', result: fixture };

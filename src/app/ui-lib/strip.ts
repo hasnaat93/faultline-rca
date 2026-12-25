@@ -15,6 +15,18 @@ export function isCleanRun(r: PipelineResult): boolean {
   return r.check.counts.downgraded === 0 && r.check.counts.removed === 0 && r.check.outcome_flip === null;
 }
 
+/**
+ * Names the citations the checker rejected anywhere in the run, or null when every citation held.
+ * A rejected citation can leave every label as it was (enough valid support remains), so a run
+ * with labels unchanged is not the same as a run where the checker found nothing to reject.
+ */
+export function rejectedCitationNote(r: PipelineResult): string | null {
+  const bad = (r.check?.claims ?? []).flatMap((c) => c.citation_statuses.filter((s) => s !== 'ok'));
+  if (bad.length === 0) return null;
+  const kinds = [...new Set(bad)].join(', ');
+  return `The checker rejected ${bad.length === 1 ? '1 citation' : `${bad.length} citations`} (${kinds}); labels unchanged.`;
+}
+
 export interface StripSentence {
   id: string;
   text: string;
@@ -52,10 +64,13 @@ function lastChecker(history: readonly HistoryEntry[]): HistoryEntry | undefined
  * The "Draft versus final" strip: the draft's primary-cause sentence, the same sentence after
  * review and checking, and one reason line. The reason is, in order of preference, the checker
  * rule that fired on it, then a reviewer objection against it, then that it was revised.
- * It never invents a change: with no action on the sentence it says so.
+ * It never invents a change: with no action on the sentence it says so. An approved run in which
+ * the checker rejected a citation without changing a label is shown as a comparison that names it,
+ * not as the clean text.
  */
 export function buildStrip(r: PipelineResult): StripModel {
-  if (isCleanRun(r)) return { kind: 'clean', draft: null, final: null, reason: null, claimId: null, otherChanged: 0 };
+  const rejected = isCleanRun(r) ? rejectedCitationNote(r) : null;
+  if (isCleanRun(r) && !rejected) return { kind: 'clean', draft: null, final: null, reason: null, claimId: null, otherChanged: 0 };
   if (!r.draft) return { kind: 'no_draft', draft: null, final: null, reason: null, claimId: null, otherChanged: 0 };
 
   const dPrimary = r.draft.claims.find((c) => c.role === 'primary_cause') ?? null;
@@ -90,6 +105,8 @@ export function buildStrip(r: PipelineResult): StripModel {
   } else if (final && (final.relabelled || final.reworded)) {
     const rev = fPrimary?.history.find((h) => h.step === 'revision');
     reason = { kind: 'revision', detail: rev?.reason ?? 'The orchestrator revised this sentence.' };
+  } else if (rejected) {
+    reason = { kind: 'none', text: `Reviewer approved. ${rejected}` };
   } else {
     reason = { kind: 'none', text: 'No reviewer objection and no checker action on this sentence.' };
   }
