@@ -2,7 +2,10 @@ import type { ApiError } from '@/app/api-types';
 
 /**
  * JSON and error helpers shared by the hosted routes. Every error body is an `ApiError` with a
- * fixed, generic message: no stack, no file path, no echo of what the caller sent.
+ * fixed, generic message: no stack, no file path, no echo of what the caller sent. Tool errors
+ * are different: they are results of a tool call, and some say what was wrong with an input by
+ * repeating a short piece of it (an id or a column name, control characters removed, cut to at
+ * most 80 characters). They are JSON with `nosniff`, never HTML.
  */
 export const MAX_BODY_BYTES = 16 * 1024;
 

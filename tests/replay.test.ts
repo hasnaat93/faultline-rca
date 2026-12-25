@@ -50,19 +50,23 @@ function depsFor(recordings: Record<string, Recording>): ReplayDeps {
  * The first recorded step where a real tool result differs between the unmodified store and a store
  * with `dropIds` removed: the step where the replay must report the difference. Every call is run
  * again in recorded order on both stores, so this does not use the replay driver or its hashes.
+ * The list_sources counts change for any dropped row, so they only count when nothing else changes.
  */
 async function firstDifferingStep(r: Recording, dropIds: string[]): Promise<{ seq: number; role: string; tool: string } | null> {
   const clean = await connectInProcess(getStore());
   const dropped = await connectInProcess(createStore(getDataset(), { dropIds: new Set(dropIds), datasetHash: datasetHash(getDataset()) }));
   try {
+    let counts: { seq: number; role: string; tool: string } | null = null;
     for (const s of [...r.steps].sort((a, b) => a.seq - b.seq)) {
       for (const call of s.step.toolCalls) {
         if (TERMINAL.has(call.name)) continue;
         const [a, b] = [await clean.callTool(call.name, call.input), await dropped.callTool(call.name, call.input)];
-        if (a.text !== b.text) return { seq: s.seq, role: s.role, tool: call.name };
+        if (a.text === b.text) continue;
+        if (call.name === 'list_sources') counts ??= { seq: s.seq, role: s.role, tool: call.name };
+        else return { seq: s.seq, role: s.role, tool: call.name };
       }
     }
-    return null;
+    return counts;
   } finally {
     await clean.close();
     await dropped.close();
@@ -197,7 +201,8 @@ function describeDrop(title: string, pickFn: (r: Recording) => { claimId: string
           const seq = out.diverged?.seq ?? -1;
           for (const s of out.trace) {
             expect(s.afterDivergence ?? false, `step ${s.seq}`).toBe(s.seq >= seq);
-            if (s.seq < seq) expect(s.calls.some((c) => c.diverged)).toBe(false);
+            // Before the reported step only the list_sources counts may differ (they change for any dropped row).
+            if (s.seq < seq) expect(s.calls.filter((c) => c.diverged).every((c) => c.name === 'list_sources')).toBe(true);
           }
           const step = out.trace.find((s) => s.seq === seq);
           expect(step?.calls.some((c) => c.diverged && c.name === out.diverged?.tool)).toBe(true);
@@ -239,7 +244,7 @@ function describeDrop(title: string, pickFn: (r: Recording) => { claimId: string
   });
 }
 
-describeDrop('one cited log, row, document, deploy or config id dropped (list_sources shows the changed counts)', pickDownGrade, true);
+describeDrop('one cited log, row, document, deploy or config id dropped (list_sources shows the changed counts, the divergence is where the id was used)', pickDownGrade, true);
 describeDrop('one cited metric point dropped (only the calls that read that point change)', pickMetric, false);
 
 describe('the step a drop is noticed at depends on what the drop changes', () => {
@@ -253,12 +258,16 @@ describe('the step a drop is noticed at depends on what the drop changes', () =>
     expect(seqs.some((q) => q > 0)).toBe(true);
   }, 60_000);
 
-  it('a dropped log id changes list_sources (its counts), which is why those runs diverge at the first step that calls it', async () => {
+  it('a dropped log id changes list_sources (its counts) at step 0, but the reported divergence is the first other call that changes', async () => {
     const r = rec('R1');
     const first = r.steps.find((s) => s.step.toolCalls.some((c) => c.name === 'list_sources'));
     expect(first?.seq).toBe(0);
     const out = await replayRun('R1', { drop: [pickDownGrade(r).evidenceId] });
-    expect(out.diverged).toMatchObject({ seq: 0, tool: 'list_sources' });
+    expect(out.diverged).not.toBeNull();
+    expect(out.diverged!.tool).not.toBe('list_sources');
+    expect(out.diverged!.seq).toBeGreaterThan(0);
+    expect(out.trace[0]!.calls.find((c) => c.name === 'list_sources')?.diverged).toBe(true);
+    expect(out.trace[0]!.afterDivergence ?? false).toBe(false);
   });
 });
 

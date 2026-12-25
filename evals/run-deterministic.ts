@@ -564,6 +564,9 @@ export function citedCandidates(rec: Recording, store: Store, max = 10): string[
  * without the replay machinery: each recorded evidence call is run again on the full dataset and
  * on the dataset without the id, and the result hashes are compared with the recorded hash. Calls
  * that do not reproduce the recorded hash on the full dataset are not judged (counted instead).
+ * The `list_sources` counts change for every dropped row, so they say nothing about where the id
+ * was used: the step is the first other call whose result changes, and `list_sources` is the
+ * answer only when it is the sole call that changes (the replay driver reports the same way).
  */
 export function expectedDivergence(rec: Recording, dropId: string, w: Pick<World, 'makeStore'>): { seq: number | null; reproduced: number; unreproducible: number } {
   const full = w.makeStore();
@@ -571,6 +574,7 @@ export function expectedDivergence(rec: Recording, dropId: string, w: Pick<World
   let reproduced = 0;
   let unreproducible = 0;
   let first: number | null = null;
+  let firstCounts: number | null = null;
   for (const s of [...rec.steps].sort((a, b) => a.seq - b.seq)) {
     for (const call of s.step.toolCalls) {
       if (!(EVIDENCE_TOOL_NAMES as readonly string[]).includes(call.name)) continue;
@@ -583,10 +587,12 @@ export function expectedDivergence(rec: Recording, dropId: string, w: Pick<World
       }
       reproduced += 1;
       const b = executeTool(call.name, call.input, makeToolContext(dropped, s.role));
-      if (first === null && sha256Hex(b.text) !== recorded.hash) first = s.seq;
+      if (sha256Hex(b.text) === recorded.hash) continue;
+      if (call.name === 'list_sources') firstCounts ??= s.seq;
+      else first ??= s.seq;
     }
   }
-  return { seq: first, reproduced, unreproducible };
+  return { seq: first ?? firstCounts, reproduced, unreproducible };
 }
 
 export async function runRecordings(

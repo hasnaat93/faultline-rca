@@ -6,7 +6,13 @@ import { DriverError } from '../types';
  * Returns recorded model decisions keyed by global `seq`. Checks the role (and phase) match;
  * after each step's tool results it compares their hashes with the recorded hashes, by call id.
  * A mismatch sets `divergence` (the first one only), every call that differs is flagged, every
- * step from the first divergence on is flagged, and replay continues. A missing step or a role
+ * step from the first divergence on is flagged, and replay continues.
+ *
+ * `list_sources` returns per-table row counts, so it differs at the first step that calls it
+ * whichever row was dropped. That call is still flagged as differing, but it does not say where
+ * the dropped row was used. The reported divergence, and the step flags that follow it, start at
+ * the first other call whose result differs. Only when `list_sources` is the one call that
+ * differs is it the reported divergence, and then no step is flagged as coming after it. A missing step or a role
  * mismatch throws `DriverError('diverged_unrecoverable')`.
  *
  * Only the model's decisions are replayed. The recording is never mutated and none of its objects
@@ -30,6 +36,9 @@ export function isDivergenceReporter(d: unknown): d is DivergenceReporter {
   return !!x && typeof x.afterDivergence === 'function' && typeof x.isCallDiverged === 'function';
 }
 
+/** The tool whose result is a table of counts that every dropped row changes. */
+const COUNTS_TOOL = 'list_sources';
+
 export function createReplayDriver(recording: Recording): ReplayDriver {
   const bySeq = new Map<number, RecordedStep>();
   for (const s of recording.steps) {
@@ -37,6 +46,8 @@ export function createReplayDriver(recording: Recording): ReplayDriver {
     bySeq.set(s.seq, s);
   }
   let divergence: Divergence | null = null;
+  /** True while `divergence` is a `list_sources` call, which a divergence of any other tool replaces. */
+  let countsOnly = false;
   const divergedCalls = new Map<number, Set<string>>();
 
   const mark = (seq: number, callId: string): void => {
@@ -51,7 +62,7 @@ export function createReplayDriver(recording: Recording): ReplayDriver {
       return divergence;
     },
     afterDivergence(seq: number): boolean {
-      return divergence !== null && seq >= divergence.seq;
+      return divergence !== null && !countsOnly && seq >= divergence.seq;
     },
     isCallDiverged(seq: number, callId: string): boolean {
       return divergedCalls.get(seq)?.has(callId) ?? false;
@@ -74,7 +85,10 @@ export function createReplayDriver(recording: Recording): ReplayDriver {
       const seen = new Set<string>();
       const note = (callId: string, tool: string, expectedHash: string, actualHash: string): void => {
         mark(seq, callId);
-        divergence ??= { seq, role, tool, expectedHash, actualHash };
+        if (divergence === null || (countsOnly && tool !== COUNTS_TOOL)) {
+          divergence = { seq, role, tool, expectedHash, actualHash };
+          countsOnly = tool === COUNTS_TOOL;
+        }
       };
       for (const r of results) {
         seen.add(r.callId);

@@ -739,6 +739,19 @@ describe('eval:det recordings section, on the scripted test recording over the m
     expect(expectedDivergence(rec, 'DOC-does-not-exist', mini).seq).toBeNull();
   });
 
+  it('does not take the list_sources counts for the step where a dropped row was used', async () => {
+    const rec = readScriptedRecording();
+    const zoneRow = 'ROW-zones-Z3';
+    // The counts differ at step 0 for any dropped row; the zone row itself is first read at step 1 (query_rows).
+    const firstCounts = rec.steps.find((x) => x.step.toolCalls.some((c) => c.name === 'list_sources'))!.seq;
+    const firstRows = rec.steps.find((x) => x.step.toolCalls.some((c) => c.name === 'query_rows'))!.seq;
+    expect(firstRows).toBeGreaterThan(firstCounts);
+    expect(expectedDivergence(rec, zoneRow, mini).seq).toBe(firstRows);
+    const dropped = await replayOf(rec)('R1', { drop: [zoneRow] });
+    expect(dropped.diverged).toMatchObject({ seq: firstRows, tool: 'query_rows' });
+    expect(dropped.trace[firstCounts]!.calls.find((c) => c.name === 'list_sources')!.diverged).toBe(true);
+  });
+
   it('cited ids that exist are the candidates for dropping', () => {
     const rec = readScriptedRecording();
     const ids = citedCandidates(rec, store);

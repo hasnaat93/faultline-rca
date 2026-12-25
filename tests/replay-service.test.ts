@@ -127,8 +127,8 @@ describe('replayRunWith: a dropped id', () => {
 
   it('removes the primary cause when both its supports are dropped: dependents are capped and the outcome flips', async () => {
     const result = await replayRunWith(miniReplayDeps({ R1: readScriptedRecording() }), 'R1', { drop: [IDS.log, IDS.zoneRow] });
-    // list_sources counts change as soon as a log line goes, so this diverges at the first step.
-    expect(result.diverged).toMatchObject({ seq: 0, tool: 'list_sources' });
+    // list_sources counts change at step 0 as soon as a log line goes; the reported divergence is the first search that read it.
+    expect(result.diverged).toMatchObject({ seq: 1, tool: 'search_logs' });
     const c1 = result.final!.claims.find((c) => c.id === 'C1')!;
     expect(c1.label).toBe('removed');
     expect(c1.citations.map((c) => c.status)).toEqual(['unknown_id', 'unknown_id']);

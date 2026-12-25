@@ -123,6 +123,27 @@ describe('replay driver', () => {
     expect(driver.isCallDiverged(2, 'd')).toBe(false);
   });
 
+  it('reports the first changed result that is not the list_sources counts, and still flags the counts call', async () => {
+    const rec = await makeRecording();
+    const driver = createReplayDriver(rec);
+    // list_sources (seq 1, call "b") differs first, as it does for any dropped row; the reviewer's get_evidence (seq 3) differs later.
+    const changed: FakeScript = { ...BASE, list_sources: { tables: [] }, get_evidence: { id: 'LOG-000001', text: 'other', kind: 'log', untrusted: true } };
+    const { orch, rev } = await runBoth(() => driver, changed);
+    expect(driver.divergence).toMatchObject({ seq: 3, role: 'reviewer', tool: 'get_evidence' });
+    expect(driver.isCallDiverged(1, 'b')).toBe(true);
+    expect(orch.trace[1]!.calls.map((c) => c.diverged === true)).toEqual([true, false]);
+    expect([...orch.trace, ...rev.trace].map((t) => t.afterDivergence === true)).toEqual([false, false, false, true, true]);
+  });
+
+  it('reports list_sources as the divergence when it is the only call that differs', async () => {
+    const rec = await makeRecording();
+    const driver = createReplayDriver(rec);
+    const { orch, rev } = await runBoth(() => driver, { ...BASE, list_sources: { tables: [] } });
+    expect(driver.divergence).toMatchObject({ seq: 1, tool: 'list_sources' });
+    expect(orch.trace[1]!.calls[0]!.diverged).toBe(true);
+    expect([...orch.trace, ...rev.trace].every((t) => t.afterDivergence === undefined || t.afterDivergence === false)).toBe(true);
+  });
+
   it('a dropped evidence item that changes a result is a divergence at that step', async () => {
     const rec = await makeRecording();
     const driver = createReplayDriver(rec);
