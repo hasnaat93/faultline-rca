@@ -293,6 +293,15 @@ export function parseArgs(argv: string[]): { dryRun: boolean; scoreOnly: boolean
   return out;
 }
 
+function readStoredResult(path: string): ResultFile | null {
+  if (!existsSync(path)) return null;
+  try {
+    return JSON.parse(readFileSync(path, 'utf8')) as ResultFile;
+  } catch {
+    return null;
+  }
+}
+
 /** Returns the process exit code: 0 when scoring finished (failed cases are results), 1 on a tooling stop. */
 export async function runModelEval(o: MainOptions): Promise<number> {
   const log = o.log ?? ((l: string) => console.log(l));
@@ -366,11 +375,20 @@ export async function runModelEval(o: MainOptions): Promise<number> {
     }
   }
 
-  const date = new Date().toISOString().slice(0, 10);
+  // A scoring pass that makes no call must not rewrite what an earlier run recorded: keep the stored
+  // date and the stored reason a case was not run.
+  const previousA = o.scoreOnly ? readStoredResult(join(resultsDir, 'part-a.json')) : null;
+  if (previousA) {
+    for (const c of previousA.cases) {
+      if (c.status === 'not_run' && c.not_run_reason && !notRunReasons.has(c.case_id)) notRunReasons.set(c.case_id, c.not_run_reason);
+    }
+  }
+  const date = previousA?.date ?? new Date().toISOString().slice(0, 10);
   const spendUsd = readSpend(spendFile).total_usd;
   const stored: StoredRuns = { recordings, fixtureRuns };
   const a = buildPartA(stored, cases, { date, spendUsd, notRun: notRunReasons });
-  const b = buildPartB(stored, cases, keys, { date, spendUsd });
+  const previousB = o.scoreOnly ? readStoredResult(join(resultsDir, 'part-b.json')) : null;
+  const b = buildPartB(stored, cases, keys, { date: previousB?.date ?? date, spendUsd });
   printFile(a);
   printFile(b);
 

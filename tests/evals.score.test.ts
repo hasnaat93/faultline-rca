@@ -974,6 +974,22 @@ describe('runModelEval with a fake liveRun and a temporary results folder', () =
     expect(JSON.parse(readFileSync(join(d, 'spend.json'), 'utf8')).entries).toHaveLength(1);
   });
 
+  it('score-only keeps the stored date and the stored reason a case was not run', async () => {
+    const d = fresh('score-keep', 0.0657);
+    const a0 = {
+      part: 'A', date: '2026-01-02', cases: ['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7'].map((id) => ({
+        case_id: id, status: 'not_run', reasons: [], checks: [], notes: [], not_run_reason: `stored reason for ${id}`, unscored: null, run: null,
+      })),
+    };
+    writeFileSync(join(d, 'part-a.json'), JSON.stringify(a0), 'utf8');
+    writeFileSync(join(d, 'part-b.json'), JSON.stringify({ part: 'B', date: '2026-01-03', cases: [] }), 'utf8');
+    await runModelEval({ dryRun: false, scoreOnly: true, resultsDir: d, recordings: {}, log: () => {} });
+    const a = JSON.parse(readFileSync(join(d, 'part-a.json'), 'utf8'));
+    expect(a.date).toBe('2026-01-02');
+    expect(a.cases.find((c: { case_id: string }) => c.case_id === 'F4').not_run_reason).toBe('stored reason for F4');
+    expect(JSON.parse(readFileSync(join(d, 'part-b.json'), 'utf8')).date).toBe('2026-01-03');
+  });
+
   it('closed gate: with no R3 recording no fixture run is started', async () => {
     const d = fresh('gate', 0.0657);
     const calls: string[] = [];
