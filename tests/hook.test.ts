@@ -63,6 +63,11 @@ describe('protect-traces hook: blocked', () => {
     expect(call('Write', { file_path: p, content: '' }).code).toBe(2);
   });
 
+  it('blocks a stream name for a protected folder or file', () => {
+    expect(call('Write', { file_path: 'recordings::$INDEX_ALLOCATION/run-r1.json', content: '' }).code).toBe(2);
+    expect(call('Write', { file_path: 'recordings/run-r1.json::$DATA', content: '' }).code).toBe(2);
+  });
+
   it.skipIf(!win)('blocks a Git Bash style path (/d/...)', () => {
     const p = join(ROOT, 'recordings', 'run-r1.json');
     const m = /^([A-Za-z]):\\(.*)$/.exec(p);
@@ -99,10 +104,10 @@ describe('protect-traces hook: allowed', () => {
     expect(runHook(JSON.stringify({ tool_name: 'Write' })).code).toBe(0);
   });
 
-  it('unreadable input is a visible, non-blocking error (exit 1), not a silent pass', () => {
+  it('unreadable input blocks the call with a message (exit 2)', () => {
     const r = runHook('not json');
-    expect(r.code).toBe(1);
-    expect(r.stderr).toMatch(/nothing was checked/);
+    expect(r.code).toBe(2);
+    expect(r.stderr).toMatch(/could not read the tool call/);
   });
 });
 

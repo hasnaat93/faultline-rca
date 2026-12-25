@@ -7,7 +7,7 @@
 //
 // Traces are written only by `npm run record`, `npm run eval:model` and `npm run eval:det`, which
 // run outside Claude Code and so are not subject to this hook. Not covered: shell commands, 8.3 short names such as `RECORD~1` (the
-// matcher in .claude/settings.json is the four file tools) and symbolic links.
+// matcher in .claude/settings.json is the four file tools), network paths such as `//localhost/d$/...` and symbolic links.
 //
 // Paths are compared after turning backslashes into slashes, resolving `.` and `..` against the
 // payload's cwd, and lower-casing, so `Recordings\x.json`, `d:/repo/recordings/x.json` and
@@ -23,7 +23,8 @@ const WRITE_TOOLS = new Set(['Edit', 'Write', 'MultiEdit', 'NotebookEdit']);
 /** `C:\a\b` -> `c:/a/b`; Git Bash `/c/a/b` -> `c:/a/b`; everything lower-cased with `.` and `..` resolved. */
 function normalise(p, cwd) {
   // Windows drops trailing dots and spaces from each name and accepts the `\\?\` prefix, so `recordings./x` is `recordings/x`.
-  const dropTrailing = (s) => s.split('/').map((seg) => (seg === '.' || seg === '..' ? seg : seg.replace(/[. ]+$/, ''))).join('/');
+  // `recordings::$INDEX_ALLOCATION/x` names the same folder too: a colon after the drive starts a stream name.
+  const dropTrailing = (s) => s.split('/').map((seg) => (seg === '.' || seg === '..' || /^[A-Za-z]:$/.test(seg) ? seg : seg.replace(/:.*$/, '').replace(/[. ]+$/, ''))).join('/');
   const slash = (s) => dropTrailing(s.replace(/\\/g, '/').replace(/^\/\/\?\//, '').replace(/^\/([A-Za-z])(?=\/|$)/, '$1:'));
   let s = slash(p);
   const absolute = /^[A-Za-z]:\//.test(s) || s.startsWith('/');
@@ -49,9 +50,9 @@ function main() {
   try {
     payload = JSON.parse(readFileSync(0, 'utf8'));
   } catch {
-    // Not blocking: exit code 1 is a visible, non-blocking error.
-    process.stderr.write('protect-traces: could not read the tool call from stdin, nothing was checked\n');
-    process.exit(1);
+    // Exit code 2 blocks the call: a call that cannot be read cannot be checked.
+    process.stderr.write('protect-traces: could not read the tool call from stdin, so the call is blocked\n');
+    process.exit(2);
   }
   // Reads are fine. A payload that names no tool is checked anyway, to fail on the safe side.
   if (payload && typeof payload.tool_name === 'string' && !WRITE_TOOLS.has(payload.tool_name)) process.exit(0);
