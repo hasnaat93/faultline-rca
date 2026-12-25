@@ -3,6 +3,16 @@
   "version": "0.1.0",
   "private": true,
   "description": "Incident investigation agent over synthetic data: evidence tools over MCP, an independent reviewer and a deterministic citation checker.",
+  "keywords": [
+    "agent",
+    "mcp",
+    "model-context-protocol",
+    "incident-investigation",
+    "root-cause-analysis",
+    "claude",
+    "nextjs",
+    "synthetic-data"
+  ],
   "license": "MIT",
   "author": "Hasnat Ahmed",
   "type": "module",

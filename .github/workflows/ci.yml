@@ -1,9 +1,19 @@
 name: ci
 
+# No model, no secrets and no deploy step. Everything here runs against the committed
+# recordings and the generated synthetic dataset.
+
 on:
   push:
     branches: [main]
   pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:
@@ -16,12 +26,19 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      # The generated dataset is gitignored. `pretypecheck`, `pretest` and `prebuild` run
+      # `npm run data` first. The data test compares its hash with src/data/DATASET_HASH,
+      # which is the only proof that the dataset is the same on Linux as on the machine that pinned it.
       - run: npm run typecheck
       - run: npm test
       - run: npm run eval:det
       - run: npm run readme-numbers
       - run: npm run build
-      # The trace test inspects .next after the build, so it runs as a separate pass.
+      # The trace test reads .next after the build, so it runs again as its own step.
+      # REQUIRE_BUILD=1 makes a missing build a failure instead of a skip.
       - run: npx vitest run tests/build.trace.test.ts
-      # Chrome is preinstalled on GitHub's ubuntu runners; playwright-core launches it with channel 'chrome'.
+        env:
+          REQUIRE_BUILD: '1'
+      # Assumed, not yet verified on a runner: Chrome is preinstalled on GitHub's ubuntu
+      # images, and playwright-core launches it with channel 'chrome'. No browser is downloaded.
       - run: npm run smoke

@@ -1,5 +1,5 @@
 /**
- * Every number in the README comes from a command in this repo (docs/plan.md AC20).
+ * Every number in the README comes from a command in this repo.
  *
  * A README states a number as `<!-- n:key -->value<!-- /n -->`. `npm run readme-numbers` computes
  * every number below from the code, the generated dataset, the committed recordings and the
@@ -19,6 +19,16 @@
  *   .claims_removed                                         (checker re-run over the stored run)
  *   spend.total_usd, spend.entries, spend.hard_stop_usd, spend.cap_usd   (from evals/results/spend.json)
  *   eval.part_a.pass, .fail, .not_run, eval.part_b.pass, .fail, .not_run (from part-a.json, part-b.json)
+ *   eval.part_<a|b>.<case>.status                           (every case, including not_run)
+ *   eval.part_<a|b>.<case>.steps, .tool_calls, .cost_usd, .objections, .objections_addressed,
+ *     .claims_removed, .claims_downgraded                    (only for a case that was run)
+ *   recording.<R1..R5>.usd_per_step, recordings.usd_per_step_min, recordings.usd_per_step_max
+ *   runs.made, runs.kept, runs.superseded, runs.discarded    (attempts in the recordings and the
+ *     Part A run files, and the outcome column of recordings/LOG.md)
+ *   log.<run>.attempt<n>.outcome, .steps, .cost_usd, .usd_per_step   (rows of recordings/LOG.md)
+ *   budget.orchestrator_steps, .orchestrator_tool_calls, .reviewer_steps, .revision_steps
+ *   limits.output_cap_chars, limits.body_kb, limits.quote_min_segment, limits.quote_min_total,
+ *     limits.quote_max_total
  * Test counts are not here: they need a test run, and this command must be cheap.
  * A key whose source file does not exist yet is absent, so a marker naming it fails.
  */
@@ -36,6 +46,10 @@ import type { Recording } from '../src/agent/recording';
 import { countStatuses, recheckRecording } from '../evals/score';
 import type { ResultFile } from '../evals/score';
 import { readSpend } from './lib/spend';
+import { LIVE_BUDGET } from '../src/agent/prompts/budget';
+import { LIMITS } from '../src/contract/schemas';
+import { QUOTE_MAX_TOTAL, QUOTE_MIN_SEGMENT, QUOTE_MIN_TOTAL } from '../src/rca/normalize';
+import { MAX_BODY_BYTES } from '../src/app/api/_lib/http';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -50,12 +64,41 @@ export interface NumberSources {
   recordings?: Partial<Record<string, Recording>>;
   /** Defaults to `evals/results`. */
   resultsDir?: string;
+  /** Defaults to `recordings/LOG.md`. */
+  logPath?: string;
 }
 
 const usd = (n: number): string => n.toFixed(4);
 
 function readJson<T>(file: string): T | null {
   return existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as T) : null;
+}
+
+export interface LogRow {
+  run: string;
+  attempt: string;
+  outcome: string;
+  steps: number;
+  cost: string;
+  perStep: string;
+}
+
+/**
+ * Reads the run table of `recordings/LOG.md`: columns date, run, generation, attempt, outcome,
+ * state, steps, tokens in, tokens out, cost USD, USD per step. Null when the file is missing.
+ */
+export function parseLog(file: string): LogRow[] | null {
+  if (!existsSync(file)) return null;
+  const rows: LogRow[] = [];
+  for (const line of readFileSync(file, 'utf8').replace(/\r\n/g, '\n').split('\n')) {
+    if (!/^\| 20\d\d-/.test(line)) continue;
+    const c = line.split('|').slice(1, -1).map((x) => x.trim());
+    if (c.length < 11) continue;
+    const steps = Number(c[6]);
+    if (!Number.isInteger(steps)) continue;
+    rows.push({ run: c[1]!, attempt: c[3]!, outcome: c[4]!, steps, cost: c[9]!, perStep: c[10]! });
+  }
+  return rows;
 }
 
 /** Every number the README may state, as a flat map from key to the exact text to write. */
@@ -118,12 +161,20 @@ export function computeNumbers(src: NumberSources = {}): Numbers {
   let removed = 0;
   let steps = 0;
   let cost = 0;
+  let attempts = 0;
+  const perStep: number[] = [];
   for (const [id, rec] of recs.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0))) {
     const re = recheckRecording(rec, { store, taint });
     out[`recording.${id}.steps`] = String(rec.meta.steps);
     out[`recording.${id}.tokens_in`] = String(rec.meta.tokens.input);
     out[`recording.${id}.tokens_out`] = String(rec.meta.tokens.output);
     out[`recording.${id}.cost_usd`] = usd(rec.meta.cost_usd);
+    if (rec.meta.steps > 0) {
+      const per = rec.meta.cost_usd / rec.meta.steps;
+      out[`recording.${id}.usd_per_step`] = usd(per);
+      perStep.push(per);
+    }
+    attempts += rec.meta.attempts ?? 1;
     out[`recording.${id}.claims`] = String(re.claims);
     out[`recording.${id}.claims_downgraded`] = String(re.counts.downgraded);
     out[`recording.${id}.claims_removed`] = String(re.counts.removed);
@@ -136,6 +187,10 @@ export function computeNumbers(src: NumberSources = {}): Numbers {
   out['recordings.cost_usd_total'] = usd(cost);
   out['recordings.claims_downgraded'] = String(downgraded);
   out['recordings.claims_removed'] = String(removed);
+  if (perStep.length > 0) {
+    out['recordings.usd_per_step_min'] = usd(Math.min(...perStep));
+    out['recordings.usd_per_step_max'] = usd(Math.max(...perStep));
+  }
 
   // spend
   const spend = readSpend(join(resultsDir, 'spend.json'));
@@ -145,6 +200,8 @@ export function computeNumbers(src: NumberSources = {}): Numbers {
   out['spend.cap_usd'] = spend.cap_usd.toFixed(2);
 
   // model eval results
+  let partARunsOutsideRecordings = 0;
+  let partAAttempts = 0;
   for (const [part, file] of [['a', 'part-a.json'], ['b', 'part-b.json']] as const) {
     const f = readJson<ResultFile>(join(resultsDir, file));
     if (!f) continue;
@@ -152,7 +209,57 @@ export function computeNumbers(src: NumberSources = {}): Numbers {
     out[`eval.part_${part}.pass`] = String(c.pass);
     out[`eval.part_${part}.fail`] = String(c.fail);
     out[`eval.part_${part}.not_run`] = String(c.not_run);
+    for (const k of f.cases) {
+      const base = `eval.part_${part}.${k.case_id}`;
+      out[`${base}.status`] = k.status;
+      const u = k.unscored;
+      if (k.status === 'not_run' || !u) continue;
+      out[`${base}.steps`] = String(u.steps);
+      out[`${base}.tool_calls`] = String(u.tool_calls);
+      out[`${base}.cost_usd`] = usd(u.cost_usd);
+      out[`${base}.objections`] = String(u.objections);
+      out[`${base}.objections_addressed`] = String(u.objections_addressed);
+      if (u.claims_removed !== null) out[`${base}.claims_removed`] = String(u.claims_removed);
+      if (u.claims_downgraded !== null) out[`${base}.claims_downgraded`] = String(u.claims_downgraded);
+    }
+    // Part A fixture F1 is the recording R5; every other Part A run is stored on its own.
+    if (part === 'a') {
+      for (const k of f.cases) {
+        if (k.status === 'not_run' || !k.run || k.case_id === 'F1') continue;
+        partARunsOutsideRecordings += 1;
+        partAAttempts += k.run.attempts;
+      }
+    }
   }
+
+  // runs made, kept and set aside, and the rows of the recording log
+  const log = parseLog(src.logPath ?? join(root, 'recordings', 'LOG.md'));
+  if (log) {
+    for (const row of log) {
+      const base = `log.${row.run}.attempt${row.attempt}`;
+      out[`${base}.outcome`] = row.outcome;
+      out[`${base}.steps`] = String(row.steps);
+      out[`${base}.cost_usd`] = row.cost;
+      out[`${base}.usd_per_step`] = row.perStep;
+    }
+    out['runs.superseded'] = String(log.filter((r) => r.outcome === 'superseded').length);
+    out['runs.discarded'] = String(log.filter((r) => r.outcome === 'discarded').length);
+  }
+  if (recs.length > 0) {
+    out['runs.made'] = String(attempts + partAAttempts);
+    out['runs.kept'] = String(recs.length + partARunsOutsideRecordings);
+  }
+
+  // live budget and tool limits, from the code that enforces them
+  out['budget.orchestrator_steps'] = String(LIVE_BUDGET.orchestratorSteps);
+  out['budget.orchestrator_tool_calls'] = String(LIVE_BUDGET.orchestratorToolCalls);
+  out['budget.reviewer_steps'] = String(LIVE_BUDGET.reviewerSteps);
+  out['budget.revision_steps'] = String(LIVE_BUDGET.revisionSteps);
+  out['limits.output_cap_chars'] = String(LIMITS.OUTPUT_CAP_CHARS);
+  out['limits.body_kb'] = String(MAX_BODY_BYTES / 1024);
+  out['limits.quote_min_segment'] = String(QUOTE_MIN_SEGMENT);
+  out['limits.quote_min_total'] = String(QUOTE_MIN_TOTAL);
+  out['limits.quote_max_total'] = String(QUOTE_MAX_TOTAL);
   return out;
 }
 

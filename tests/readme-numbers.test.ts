@@ -213,3 +213,127 @@ describe('isMain', () => {
     expect(isMain(url, 'D:/Github/faultline-rca/scripts/other.ts')).toBe(false);
   });
 });
+
+describe('run, cost, log and budget numbers', () => {
+  let d: string;
+  beforeAll(() => {
+    d = mkdtempSync(join(tmpdir(), 'faultline-readme-runs-'));
+    mkdirSync(join(d, 'results'));
+    writeFileSync(join(d, 'results', 'spend.json'), JSON.stringify({ entries: [] }));
+    const unscored = (steps: number, cost: number) => ({
+      steps,
+      tool_calls: steps * 3,
+      input_tokens: 1000,
+      output_tokens: 100,
+      cost_usd: cost,
+      step_time_ms: 1,
+      claims_kept: 5,
+      claims_downgraded: 1,
+      claims_removed: 2,
+      objections: 2,
+      objections_addressed: 1,
+    });
+    const run = (attempts: number) => ({ recorded_at: 'x', model: 'm', driver: 'd', effort: {}, generation: 2, prompt_hash: 'h', attempts });
+    const done = (case_id: string, steps: number, cost: number, attempts: number) => ({
+      case_id,
+      status: 'pass',
+      reasons: [],
+      checks: [],
+      notes: [],
+      unscored: unscored(steps, cost),
+      run: run(attempts),
+    });
+    const skipped = { case_id: 'F4', status: 'not_run', reasons: [], checks: [], notes: [], unscored: null, run: null };
+    // F1 is the recording R5 and must not be counted twice.
+    writeFileSync(join(d, 'results', 'part-a.json'), JSON.stringify({ cases: [done('F1', 3, 0.1865, 1), done('F2', 4, 0.3184, 1), skipped] }));
+    writeFileSync(join(d, 'results', 'part-b.json'), JSON.stringify({ cases: [done('R1', 9, 0.763, 1)] }));
+    writeFileSync(
+      join(d, 'LOG.md'),
+      [
+        '| date | run | gen | attempt | outcome | state | steps | tokens in | tokens out | cost USD | USD per step | chars | hash | note |',
+        '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|',
+        '| 2026-12-24T12:07:43Z | R3 | 1 | 1 | superseded | aborted_tool_limit | 4 | 69505 | 4483 | 0.5201 | 0.1300 | 1 to 2 | abc | n |',
+        '| 2026-12-24T12:26:11Z | R3 | 2 | 2 | kept | completed | 10 | 137521 | 8589 | 0.9332 | 0.0933 | 1 to 2 | abc | n |',
+        '| 2026-12-24T12:30:00Z | R9 | 2 | 1 | discarded | failed | 2 | 1 | 1 | 0.1000 | 0.0500 | 1 to 2 | abc | n |',
+        '',
+      ].join('\n'),
+    );
+  });
+  afterAll(() => rmSync(d, { recursive: true, force: true }));
+
+  const rec = (run_id: string, steps: number, cost: number, attempts: number) =>
+    ({
+      meta: { run_id, mode: 'investigation', steps, attempts, tokens: { input: 10, output: 5 }, cost_usd: cost },
+      state: 'completed',
+      draft: null,
+      revised: null,
+      review: null,
+      final: null,
+      check_report: null,
+      objections: [],
+      steps: [],
+      ledgers: { orchestrator: [], reviewer: [] },
+    }) as unknown as Recording;
+
+  function n() {
+    return computeNumbers({
+      store: fakeStore,
+      datasetHash: 'abcdef0123456789',
+      resultsDir: join(d, 'results'),
+      logPath: join(d, 'LOG.md'),
+      recordings: { R3: rec('R3', 10, 0.9332, 2), R5: rec('R5', 3, 0.1865, 1) },
+    });
+  }
+
+  it('counts attempts across recordings and Part A run files without counting F1 twice', () => {
+    expect(n()).toMatchObject({ 'runs.made': '4', 'runs.kept': '3', 'runs.superseded': '1', 'runs.discarded': '1' });
+  });
+
+  it('reads log rows and per-step costs, and the range over the recordings', () => {
+    expect(n()).toMatchObject({
+      'log.R3.attempt1.outcome': 'superseded',
+      'log.R3.attempt1.steps': '4',
+      'log.R3.attempt1.cost_usd': '0.5201',
+      'log.R3.attempt2.usd_per_step': '0.0933',
+      'recording.R3.usd_per_step': '0.0933',
+      'recording.R5.usd_per_step': '0.0622',
+      'recordings.usd_per_step_min': '0.0622',
+      'recordings.usd_per_step_max': '0.0933',
+    });
+  });
+
+  it('gives per-case status for every case and facts only for cases that ran', () => {
+    const m = n();
+    expect(m['eval.part_a.F4.status']).toBe('not_run');
+    expect(m['eval.part_a.F4.steps']).toBeUndefined();
+    expect(m).toMatchObject({
+      'eval.part_a.F2.status': 'pass',
+      'eval.part_a.F2.steps': '4',
+      'eval.part_a.F2.cost_usd': '0.3184',
+      'eval.part_a.F2.objections': '2',
+      'eval.part_a.F2.claims_removed': '2',
+      'eval.part_b.R1.status': 'pass',
+    });
+  });
+
+  it('takes the live budget and the checker limits from the code that enforces them', () => {
+    expect(n()).toMatchObject({
+      'budget.orchestrator_steps': '7',
+      'budget.orchestrator_tool_calls': '14',
+      'budget.reviewer_steps': '4',
+      'budget.revision_steps': '2',
+      'limits.output_cap_chars': '6000',
+      'limits.body_kb': '16',
+      'limits.quote_min_segment': '6',
+      'limits.quote_min_total': '12',
+      'limits.quote_max_total': '240',
+    });
+  });
+
+  it('leaves out run keys when there is no log and no recording', () => {
+    const m = computeNumbers({ store: fakeStore, datasetHash: 'abcdef0123456789', recordings: {}, resultsDir: join(d, 'results'), logPath: join(d, 'missing.md') });
+    expect(m['runs.superseded']).toBeUndefined();
+    expect(m['runs.made']).toBeUndefined();
+    expect(m['recordings.usd_per_step_min']).toBeUndefined();
+  });
+});
