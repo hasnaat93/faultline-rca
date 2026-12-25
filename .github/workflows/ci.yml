@@ -39,6 +39,6 @@ jobs:
       - run: npx vitest run tests/build.trace.test.ts
         env:
           REQUIRE_BUILD: '1'
-      # Assumed, not yet verified on a runner: Chrome is preinstalled on GitHub's ubuntu
-      # images, and playwright-core launches it with channel 'chrome'. No browser is downloaded.
+      # Chrome is preinstalled on GitHub's ubuntu images, and playwright-core launches it
+      # with channel 'chrome'. No browser is downloaded.
       - run: npm run smoke

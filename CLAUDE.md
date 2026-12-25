@@ -16,7 +16,7 @@ Incident investigation agent over synthetic data for an invented grocer (Northfi
 ## Rules
 
 1. The repo owns the agent loop. A driver only decides the next step; tools, validators and policy run in this repo.
-2. Recorded traces under `recordings/` and `evals/results/` are never edited by hand. `.claude/settings.json` and a hook block the file-editing tools from touching them (shell commands are not covered). Record again instead, and say how many runs were made.
+2. Recorded traces under `recordings/` and `evals/results/` are never edited by hand in their model text and numbers. (Two early spend entries and some wording in `recordings/LOG.md` were fixed by hand; see the README cost section.) `.claude/settings.json` and a hook block the file-editing tools from touching them (shell commands are not covered). Record again instead, and say how many runs were made.
 3. Public tools are read-only. There is no write tool, and the hosted site has no model and no key.
 
 Layout: `src/contract/` is what the agent may import about tools; `src/tools/` has the handlers and is never imported from `src/agent/`.

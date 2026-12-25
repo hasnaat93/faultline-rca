@@ -17,7 +17,7 @@ Northfield Fresh is an invented online grocer. Everything in the evidence is syn
 The tools come from the `faultline` MCP server, with nine read-only tools. In Claude Code they are named `mcp__faultline__<tool>`.
 
 - Local (true today): `.mcp.json` at the repo root starts it over stdio with `node --import tsx src/mcp/stdio.ts`. Run `npm run data` once first, because the server loads the generated dataset. Approve the server when Claude Code asks.
-- Hosted: the repo has an HTTP route for the same server (`src/app/api/mcp/route.ts`, POST only), but no hosted URL is live yet. Do not invent one. If the user gives a URL, add it as an HTTP MCP server.
+- Hosted: the repo has an HTTP route for the same server (`src/app/api/mcp/route.ts`, POST only), and the deployed site serves it at `POST https://faultline-rca.vercel.app/api/mcp` (read-only, nine tools). To use it, add that URL as an HTTP MCP server.
 - Both give the `public` role: the nine evidence tools and no terminal tool. The analysis is your final answer, not a tool call.
 
 ## Tools

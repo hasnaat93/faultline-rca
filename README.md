@@ -41,9 +41,52 @@ Built:
 
 Not built: any tool that acts (restart, rollback, config write), real log ingestion, login, history across incidents, a vector store, free-form SQL, a model on the hosted site, a Dockerfile (Docker is not used here), a log-analyst sub-agent (considered and rejected, see [docs/design.md](docs/design.md)).
 
-### Not tested, not measured, or weaker than it sounds
+## What this shows
 
-Read this before the results.
+| Skill | Where |
+|---|---|
+| AI capabilities and limits | What the model got wrong and what the checker cannot catch: [docs/design.md](docs/design.md), [tests/drafts.test.ts](tests/drafts.test.ts) (F1 passes the checker on purpose), [evals/results/](evals/results/) |
+| AI fluency (delegation, description, discernment, diligence) | Acceptance criteria written before code ([docs/acceptance.md](docs/acceptance.md), first commit), what is delegated ([docs/brief.md](docs/brief.md)), role prompts ([src/agent/prompts/](src/agent/prompts/)), the checker and reviewer, the scrub check ([scripts/scrub-check.ts](scripts/scrub-check.ts)) and [docs/rollout.md](docs/rollout.md) |
+| Claude Platform (API, tool use, the loop by hand) | [src/agent/loop.ts](src/agent/loop.ts), [src/agent/drivers/anthropic.ts](src/agent/drivers/anthropic.ts), [tests/anthropic.contract.test.ts](tests/anthropic.contract.test.ts) (contract tests only, never run live) |
+| Claude Code | [src/agent/drivers/claude-code.ts](src/agent/drivers/claude-code.ts), [scripts/record.ts](scripts/record.ts), [.claude/skills/record-agent-run/SKILL.md](.claude/skills/record-agent-run/SKILL.md) |
+| Claude Code in action (CLAUDE.md, hooks, permissions) | [CLAUDE.md](CLAUDE.md), [.claude/settings.json](.claude/settings.json), [.claude/hooks/protect-traces.mjs](.claude/hooks/protect-traces.mjs), [tests/hook.test.ts](tests/hook.test.ts) |
+| MCP | [src/mcp/server.ts](src/mcp/server.ts), [src/mcp/handler.ts](src/mcp/handler.ts), [src/mcp/client.ts](src/mcp/client.ts), [tests/mcp.http.test.ts](tests/mcp.http.test.ts), [src/mcp/stdio.ts](src/mcp/stdio.ts), [tests/mcp.stdio.test.ts](tests/mcp.stdio.test.ts) |
+| Agent skills | [.claude/skills/investigate-incident/SKILL.md](.claude/skills/investigate-incident/SKILL.md), [.claude/skills/record-agent-run/SKILL.md](.claude/skills/record-agent-run/SKILL.md) |
+| Delivery: discovery and scope | [docs/brief.md](docs/brief.md) |
+| Delivery: baseline and success measures | [docs/brief.md](docs/brief.md) (no baseline exists, and none is invented), [docs/acceptance.md](docs/acceptance.md) (regression tests kept apart from reported measures), [evals/](evals/) |
+| Delivery: rollout and risk | [docs/rollout.md](docs/rollout.md) (read-only shadow pilot, what to log, stop conditions) |
+
+## Run it locally
+
+Needs Node 24 and npm. The commands are the same on Windows, macOS and Linux. On a machine with little free memory, run installs, builds, the browser smoke test and the full test suite one at a time.
+
+```
+git clone https://github.com/hasnaat93/faultline-rca.git
+cd faultline-rca
+npm ci
+npm run dev
+```
+
+Open http://localhost:3000. `dev`, `build`, `test` and `typecheck` first run `npm run data`, which writes the generated dataset (gitignored; its hash is pinned in `src/data/DATASET_HASH`). Nothing needs an API key.
+
+| Command | What it does |
+|---|---|
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm test` | Vitest: unit, integration, driver contracts, MCP client tests |
+| `npm run eval:det` | Deterministic evals, no model: checker on fixtures and synthetic claims, SQL guard, injection scan, replay of every recording with and without a dropped id, tool idempotency. Exits non-zero on a failure. |
+| `npm run readme-numbers` | Checks every number in this README against the repo |
+| `npm run build`, then `npx vitest run tests/build.trace.test.ts` | Production build, then the test that the recordings and dataset are in the server bundle (set `REQUIRE_BUILD=1` to make a missing build fail instead of skip) |
+| `npm run smoke` | Browser smoke test through Chrome (`playwright-core`, `channel: 'chrome'`), against `next start`. `-- --shots <folder>` saves screenshots. `-- --url <deployed url>` runs the post-deploy checks. |
+| `npm run scrub-check` | Scans `recordings/` and `evals/results/` for personal data |
+| `npm run record`, `npm run eval:model` | Record or score model runs. These need the `claude` command signed in and spend real money. See [.claude/skills/record-agent-run/SKILL.md](.claude/skills/record-agent-run/SKILL.md). The recorder refuses to start a call near the spend hard stop. |
+
+To try the evidence tools from Claude Code, `.mcp.json` starts the MCP server over stdio (`npm run data` first). The `investigate-incident` skill describes how to use it.
+
+CI (`.github/workflows/ci.yml`) runs on Ubuntu: install, typecheck, tests, `eval:det`, `readme-numbers`, build, the trace test and the smoke test. No model and no secrets.
+
+## Not tested, not measured, or weaker than it sounds
+
+Read this with the results.
 
 - **The `anthropic` driver has never run against the live API.** It is contract-tested against a fake HTTP server only (`tests/anthropic.contract.test.ts`). No API key was available. Every recording was made with the `claude-code` driver.
 - **The hosted site has no model.** It replays recorded decisions. A replay with zero divergence proves the tools and data are unchanged. It says nothing about model quality.
@@ -55,12 +98,11 @@ Read this before the results.
 - **"Independent" reviewer means a fresh context.** It is the same model, the same tools and prompts written by the same person, so shared blind spots remain.
 - **With the `claude-code` driver the loop is the MCP client and the model never speaks MCP.** The model answers with JSON; the loop validates it and calls the tools over MCP. `.mcp.json` lets Claude Code itself use the same server over stdio, but only an SDK stdio client has been tried, not Claude Code.
 - **The INC-1042 red herring is easy.** The reporter names it and the catalogue contradicts it. R4 (the reporter pushes the wrong cause) is the harder case, and it is one run. Nothing here is a rate.
-- **The injection scan is a heuristic.** On a set of <!-- n:scan.adversarial_size -->56<!-- /n --> labelled strings it missed <!-- n:scan.false_negatives -->10<!-- /n --> of <!-- n:scan.attacks -->28<!-- /n --> attacks and flagged <!-- n:scan.false_positives -->0<!-- /n --> of <!-- n:scan.benign -->28<!-- /n --> benign ones. The set and the scan were written by the same person in one session, so those numbers are optimistic.
+- **The injection scan is a heuristic.** It misses attacks (counts in the Checker and scan table), and the set and the scan were written by the same person in one session, so its numbers are optimistic.
 - **The dataset is synthetic and small.** Nothing here says how the tools behave on real log volumes.
 - **Hosted rate limits are per instance and best effort.** They live in each function instance's memory. Whether the Vercel Firewall rate-limit rule is available on the Hobby plan has not been checked.
-- **Cost was well above what was assumed before the first run.** See the cost section below. Only <!-- n:eval.part_a.pass -->3<!-- /n --> of the seven reviewer fixtures were run, and the repeat run was not.
 - **No strict script CSP.** The site sends `frame-ancestors 'none'` and the other basic headers, but not a nonce-based script policy.
-- **Deploy status:** <!-- deploy-status -->not verified yet<!-- /deploy-status --> (that `node:sqlite` runs on Vercel's runtime, that the recordings and the dataset are inside the deployed bundle, and the post-deploy smoke test).
+- **Deploy status:** <!-- deploy-status -->checked on 2026-12-25: `npm run smoke -- --url https://faultline-rca.vercel.app` passed 13 of 13<!-- /deploy-status --> (that run covers the accessibility scan, no console errors, a replay with zero divergence, the security headers, and an MCP client that lists the nine read-only tools and calls one). `node:sqlite`, the recordings and the dataset therefore work in the deployed bundle. The smoke test checks the commit that was live then, not later ones.
 
 ## Architecture
 
@@ -167,50 +209,7 @@ Part A: F1 (the wrong cause with real quotes, which is run R5), F2 (a fabricated
 
 ### Cost
 
-Each model step is one `claude -p` call with the whole transcript re-sent and billed again, so cost per step grows with the step number. The step that submits the RCA also costs more, because the whole RCA is written out. Cost per step across the five recordings ran from US$<!-- n:recordings.usd_per_step_min -->0.0622<!-- /n --> to US$<!-- n:recordings.usd_per_step_max -->0.0933<!-- /n -->, well above the cost assumed before the first run. The first attempt at R3 cost US$<!-- n:log.R3.attempt1.usd_per_step -->0.1300<!-- /n --> a step over <!-- n:log.R3.attempt1.steps -->4<!-- /n --> steps before it was stopped. The five recordings cost US$<!-- n:recordings.cost_usd_total -->3.2028<!-- /n --> in total. The spend ledger ([evals/results/spend.json](evals/results/spend.json), <!-- n:spend.entries -->51<!-- /n --> entries) totals US$<!-- n:spend.total_usd -->4.2750<!-- /n -->, which includes the superseded run, the Part A runs and two small driver tests. The ledger has a hard stop at US$<!-- n:spend.hard_stop_usd -->4.50<!-- /n --> under a US$<!-- n:spend.cap_usd -->5.00<!-- /n --> cap. A step that fails after the model answered reports no cost, so the ledger can run slightly low.
-
-## What this shows
-
-| Skill | Where |
-|---|---|
-| AI capabilities and limits | What the model got wrong and what the checker cannot catch: [docs/design.md](docs/design.md), [tests/drafts.test.ts](tests/drafts.test.ts) (F1 passes the checker on purpose), [evals/results/](evals/results/) |
-| AI fluency (delegation, description, discernment, diligence) | Acceptance criteria written before code ([docs/acceptance.md](docs/acceptance.md), first commit), what is delegated ([docs/brief.md](docs/brief.md)), role prompts ([src/agent/prompts/](src/agent/prompts/)), the checker and reviewer, the scrub check ([scripts/scrub-check.ts](scripts/scrub-check.ts)) and [docs/rollout.md](docs/rollout.md) |
-| Claude Platform (API, tool use, the loop by hand) | [src/agent/loop.ts](src/agent/loop.ts), [src/agent/drivers/anthropic.ts](src/agent/drivers/anthropic.ts), [tests/anthropic.contract.test.ts](tests/anthropic.contract.test.ts) (contract tests only, never run live) |
-| Claude Code | [src/agent/drivers/claude-code.ts](src/agent/drivers/claude-code.ts), [scripts/record.ts](scripts/record.ts), [.claude/skills/record-agent-run/SKILL.md](.claude/skills/record-agent-run/SKILL.md) |
-| Claude Code in action (CLAUDE.md, hooks, permissions) | [CLAUDE.md](CLAUDE.md), [.claude/settings.json](.claude/settings.json), [.claude/hooks/protect-traces.mjs](.claude/hooks/protect-traces.mjs), [tests/hook.test.ts](tests/hook.test.ts) |
-| MCP | [src/mcp/server.ts](src/mcp/server.ts), [src/mcp/handler.ts](src/mcp/handler.ts), [src/mcp/client.ts](src/mcp/client.ts), [tests/mcp.http.test.ts](tests/mcp.http.test.ts), [src/mcp/stdio.ts](src/mcp/stdio.ts), [tests/mcp.stdio.test.ts](tests/mcp.stdio.test.ts) |
-| Agent skills | [.claude/skills/investigate-incident/SKILL.md](.claude/skills/investigate-incident/SKILL.md), [.claude/skills/record-agent-run/SKILL.md](.claude/skills/record-agent-run/SKILL.md) |
-| Delivery: discovery and scope | [docs/brief.md](docs/brief.md) |
-| Delivery: baseline and success measures | [docs/brief.md](docs/brief.md) (no baseline exists, and none is invented), [docs/acceptance.md](docs/acceptance.md) (regression tests kept apart from reported measures), [evals/](evals/) |
-| Delivery: rollout and risk | [docs/rollout.md](docs/rollout.md) (read-only shadow pilot, what to log, stop conditions) |
-
-## Run it locally
-
-Needs Node 24 and npm. The commands are the same on Windows, macOS and Linux. On a machine with little free memory, run installs, builds, the browser smoke test and the full test suite one at a time.
-
-```
-git clone https://github.com/hasnaat93/faultline-rca.git
-cd faultline-rca
-npm ci
-npm run dev
-```
-
-Open http://localhost:3000. `dev`, `build`, `test` and `typecheck` first run `npm run data`, which writes the generated dataset (gitignored; its hash is pinned in `src/data/DATASET_HASH`). Nothing needs an API key.
-
-| Command | What it does |
-|---|---|
-| `npm run typecheck` | `tsc --noEmit` |
-| `npm test` | Vitest: unit, integration, driver contracts, MCP client tests |
-| `npm run eval:det` | Deterministic evals, no model: checker on fixtures and synthetic claims, SQL guard, injection scan, replay of every recording with and without a dropped id, tool idempotency. Exits non-zero on a failure. |
-| `npm run readme-numbers` | Checks every number in this README against the repo |
-| `npm run build`, then `npx vitest run tests/build.trace.test.ts` | Production build, then the test that the recordings and dataset are in the server bundle (set `REQUIRE_BUILD=1` to make a missing build fail instead of skip) |
-| `npm run smoke` | Browser smoke test through Chrome (`playwright-core`, `channel: 'chrome'`), against `next start`. `-- --shots <folder>` saves screenshots. `-- --url <deployed url>` runs the post-deploy checks. |
-| `npm run scrub-check` | Scans `recordings/` and `evals/results/` for personal data |
-| `npm run record`, `npm run eval:model` | Record or score model runs. These need the `claude` command signed in and spend real money. See [.claude/skills/record-agent-run/SKILL.md](.claude/skills/record-agent-run/SKILL.md). The recorder refuses to start a call near the spend hard stop. |
-
-To try the evidence tools from Claude Code, `.mcp.json` starts the MCP server over stdio (`npm run data` first). The `investigate-incident` skill describes how to use it.
-
-CI (`.github/workflows/ci.yml`) runs on Ubuntu: install, typecheck, tests, `eval:det`, `readme-numbers`, build, the trace test and the smoke test. No model and no secrets.
+Each model step is one `claude -p` call with the whole transcript re-sent and billed again, so cost per step grows with the step number. The step that submits the RCA also costs more, because the whole RCA is written out. Cost per step across the five recordings ran from US$<!-- n:recordings.usd_per_step_min -->0.0622<!-- /n --> to US$<!-- n:recordings.usd_per_step_max -->0.0933<!-- /n -->, well above the cost assumed before the first run. The first attempt at R3 cost US$<!-- n:log.R3.attempt1.usd_per_step -->0.1300<!-- /n --> a step over <!-- n:log.R3.attempt1.steps -->4<!-- /n --> steps before it was stopped. The five recordings cost US$<!-- n:recordings.cost_usd_total -->3.2028<!-- /n --> in total. The spend ledger ([evals/results/spend.json](evals/results/spend.json), <!-- n:spend.entries -->51<!-- /n --> entries) totals US$<!-- n:spend.total_usd -->4.2750<!-- /n -->, which includes the superseded run, the Part A runs and two small driver tests. The first two entries (the early probes) were copied into the ledger by hand from the `claude` CLI cost output, with round timestamps; every later entry was written by the recorder. Three notes in `recordings/LOG.md` were also reworded by hand after the runs (labels and wording only, no number and no model text), although its header says the file is machine-written. The ledger has a hard stop at US$<!-- n:spend.hard_stop_usd -->4.50<!-- /n --> under a US$<!-- n:spend.cap_usd -->5.00<!-- /n --> cap. A step that fails after the model answered reports no cost, so the ledger can run slightly low.
 
 ## Security
 
@@ -232,7 +231,7 @@ CI (`.github/workflows/ci.yml`) runs on Ubuntu: install, typecheck, tests, `eval
 - The revision path needs a live run in which the reviewer objects to a real investigation.
 - The `anthropic` driver needs one live run before it can be called working.
 - The model evals need more cases (F4 to F7 and repeats) before any rate can be stated, and keys written by someone who did not write the prompts.
-- Deployment is not yet checked: `node:sqlite` on Vercel's runtime, the bundle, the post-deploy smoke test and the firewall rule.
+- The Vercel Firewall rate-limit rule has not been checked. The in-app limits are the only ones verified.
 - A pilot would run read-only beside a human on call. [docs/rollout.md](docs/rollout.md) says how, and what would stop it.
 
 ## Licence
