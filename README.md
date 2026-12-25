@@ -21,7 +21,7 @@ The incident in this repo (INC-1042) has all three. Customers in one delivery zo
 3. The orchestrator revises once, if there are objections.
 4. A **checker**, plain code with no model, verifies each citation (the id exists, the orchestrator saw it in this run, the quote is in the text, the text was not flagged as an injection attempt) and removes or downgrades claims that fail. Every change is written to the claim's history.
 
-The hosted site replays recorded model decisions against the real tools, store and checker. A visitor can also run the evidence queries and edit a claim in the claim tester to watch the checker react. No model is called when a visitor uses the site.
+The hosted site replays recorded model decisions against the real tools, store and checker. A visitor can also run the evidence queries and edit a claim in the claim tester to watch the checker react. "Replay without some evidence" at the bottom of an investigation drops cited items and shows the `diverged` state. No model is called when a visitor uses the site.
 
 ## What is built, and what is not
 
@@ -99,6 +99,7 @@ Read this with the results.
 - **With the `claude-code` driver the loop is the MCP client and the model never speaks MCP.** The model answers with JSON; the loop validates it and calls the tools over MCP. `.mcp.json` lets Claude Code itself use the same server over stdio, but only an SDK stdio client has been tried, not Claude Code.
 - **The INC-1042 red herring is easy.** The reporter names it and the catalogue contradicts it. R4 (the reporter pushes the wrong cause) is the harder case, and it is one run. Nothing here is a rate.
 - **The injection scan is a heuristic.** It misses attacks (counts in the Checker and scan table), and the set and the scan were written by the same person in one session, so its numbers are optimistic.
+- **`get_metric` at 15m and 60m returns the last 5 minute point of each bucket.** A short change inside one bucket can fall between citable points; step 5m shows every point.
 - **The dataset is synthetic and small.** Nothing here says how the tools behave on real log volumes.
 - **Hosted rate limits are per instance and best effort.** They live in each function instance's memory. Whether the Vercel Firewall rate-limit rule is available on the Hobby plan has not been checked.
 - **No strict script CSP.** The site sends `frame-ancestors 'none'` and the other basic headers, but not a nonce-based script policy.
@@ -220,7 +221,7 @@ Each model step is one `claude -p` call with the whole transcript re-sent and bi
 | Resource use on a public site | Request bodies at most <!-- n:limits.body_kb -->16<!-- /n --> KB, a function time limit, window and row caps, per-IP request limits (in memory, per instance, best effort), cached replay of unmodified runs, no model reachable. On the Hobby plan the failure mode of abuse is usage limits, not a bill. The Vercel Firewall rule has not been checked. |
 | Data leaks | Synthetic data only, personal-data stand-in columns removed at load, generic error bodies, no environment variable read by hosted code, a scrub test over every recording and result, `.env*` ignored. |
 | XSS and clickjacking | React escaping with no raw HTML, a planted `<img onerror>` line that must render as text, `frame-ancestors 'none'`, `X-Frame-Options: DENY`, `nosniff` and a referrer policy. No script CSP. |
-| Tampering with replay | `drop` removes evidence server-side from a fixed id list. A client cannot supply tool results or a ledger. The claim tester uses the R1 ledger held on the server. |
+| Tampering with replay | `drop` ids are checked for shape (known prefix, plain characters, at most 10) and applied to a server-side copy of the dataset, never cached. A client cannot supply tool results or a ledger. The claim tester uses the R1 ledger held on the server. |
 | Cross-origin use of the MCP route | Read-only and public by design, POST only, GET and DELETE answer 405, Origin checked when present. |
 | Supply chain | Exact versions, a lockfile, `npm ci` in CI. |
 
