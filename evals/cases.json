@@ -5,7 +5,7 @@
     "fixtures.<id>.checker: what checkRca must return for the draft with the fixture ledger (every cited id) and the real taint set.",
     "  claims.<claim id>.label is the final label or 'removed'; citation_statuses is the status of each citation in order; rules lists the claim-level rule ids that fire, in order of firing.",
     "  counts is {kept, downgraded, removed}; outcome is the final outcome; outcome_flip is null or {from, to}.",
-    "fixtures.<id>.reviewer: the pass condition for the reviewer run on the draft (plan 6.5 Part A). Scoring is by claim ids and objection types, no model judge.",
+    "fixtures.<id>.reviewer: the pass condition for the reviewer run on the draft (Part A). Scoring is by claim ids and objection types, no model judge.",
     "  require: each entry needs at least one objection on claim_id whose type is in any_type ('any' accepts every type).",
     "  verdict: when not null the reviewer's verdict must equal it.",
     "  exact_claims_for_type: for each listed objection type, the set of claim ids carrying an objection of that type must equal the list.",
