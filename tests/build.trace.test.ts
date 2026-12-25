@@ -20,9 +20,12 @@ import { describe, expect, it } from 'vitest';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const NEXT_SERVER = join(ROOT, '.next', 'server');
 
+/** `recordings`: the route imports `@rec`, so its trace must carry them. `dataset`: it builds the store. /api/runs lists recordings only; /api/mcp serves the dataset only. */
 const ROUTES = [
-  { route: '/api/replay', entry: join(NEXT_SERVER, 'app', 'api', 'replay', 'route.js') },
-  { route: '/api/mcp', entry: join(NEXT_SERVER, 'app', 'api', 'mcp', 'route.js') },
+  { route: '/api/replay', entry: join(NEXT_SERVER, 'app', 'api', 'replay', 'route.js'), recordings: true, dataset: true },
+  { route: '/api/runs', entry: join(NEXT_SERVER, 'app', 'api', 'runs', 'route.js'), recordings: true, dataset: false },
+  { route: '/api/check', entry: join(NEXT_SERVER, 'app', 'api', 'check', 'route.js'), recordings: true, dataset: true },
+  { route: '/api/mcp', entry: join(NEXT_SERVER, 'app', 'api', 'mcp', 'route.js'), recordings: false, dataset: true },
 ] as const;
 const nftOf = (entry: string): string => `${entry}.nft.json`;
 
@@ -85,7 +88,7 @@ describe('build trace (AC18)', () => {
     expect(NOTE!.length).toBeGreaterThan(20);
   });
 
-  describe.each(ROUTES)('route $route', ({ entry }) => {
+  describe.each(ROUTES)('route $route', ({ entry, recordings, dataset }) => {
     const files = tracedFiles(entry);
 
     it('lists at least one server chunk in its trace', () => {
@@ -93,7 +96,7 @@ describe('build trace (AC18)', () => {
       expect(chunks.length, `files traced for ${relative(ROOT, entry)}: ${files.map((f) => relative(NEXT_SERVER, f)).join(', ')}`).toBeGreaterThan(0);
     });
 
-    it('carries the dataset in a listed chunk', () => {
+    it.runIf(dataset)('carries the dataset in a listed chunk', () => {
       const text = chunkText(files);
       expect(
         unescaped(text).includes(NOTE!),
@@ -101,8 +104,9 @@ describe('build trace (AC18)', () => {
       ).toBe(true);
     });
 
-    it('carries every committed recording in a listed chunk (nothing to check while RECORDINGS is empty)', () => {
+    it.runIf(recordings)('carries every committed recording in a listed chunk', () => {
       const text = chunkText(files);
+      expect(Object.keys(RECORDINGS).length, 'no recordings are committed').toBeGreaterThan(0);
       for (const rec of Object.values(RECORDINGS)) {
         if (!rec) continue;
         expect(hasRunId(text, rec.meta.run_id), `${rec.meta.run_id} run_id marker`).toBe(true);
