@@ -49,7 +49,7 @@ export interface CheckRequest {
 export interface CheckResponse {
   claim: Pick<CheckedClaim, 'citations' | 'given_label' | 'label' | 'status' | 'history'>;
   report: Pick<CheckReport, 'ledger_kind' | 'counts' | 'rules'>;
-  /** Rules that fired, with the frozen wording from `RULE_TEXT`. */
+  /** Rules that fired, with the fixed wording from `RULE_TEXT`. */
   rules: Array<{ id: string; text: string }>;
   /** `true` when R1's ledger was used; `false` when `ignore_seen` was set. */
   ledger_applied: boolean;

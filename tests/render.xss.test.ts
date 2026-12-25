@@ -434,7 +434,7 @@ describe('evidence panel', () => {
     expect(html).not.toMatch(/claim (is )?true/i);
   });
 
-  it('shows what happened: draft, checker action and the frozen rule wording', () => {
+  it('shows what happened: draft, checker action and the rule wording', () => {
     const html = renderToStaticMarkup(h(EvidencePanel, { claim: claims.find((c) => c.id === 'C1')!, objections: b.objections, headingId: 'h' }));
     expect(html).toContain('What happened to this sentence');
     expect(html).toContain('Confirmed to Likely');
