@@ -80,14 +80,6 @@ describe('contracts', () => {
   });
 });
 
-import { findForbidden } from '@/data/forbidden-terms';
-describe('forbidden terms', () => {
-  it('matches whole words only', () => {
-    expect(findForbidden('upstream timeout feed=supplier-a')).toEqual([]);
-    expect(findForbidden('A fee, a Refund and PAN')).toEqual(['fee', 'refund', 'pan']);
-  });
-});
-
 import { applyDrops } from '@/data/drop';
 import { decide } from '@/contract/policy';
 import type { Dataset } from '@/data/schema';

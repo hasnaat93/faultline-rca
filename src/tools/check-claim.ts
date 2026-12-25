@@ -9,7 +9,7 @@ const UNVERIFIED_KEPT = 'An unverified claim is kept as given; citations that ar
 
 /**
  * Handler for check_claim. Pure: it reads evidence through `ctx.store` and applies the label
- * table of docs/plan.md 3.5 to one claim without dependencies. It does not know the run's
+ * table to one claim without dependencies. It does not know the run's
  * ledger, so the seen-in-run rule is not applied; the injection-scan taint set still is.
  * It never says a claim is correct, only whether quoted text was found in cited evidence.
  */

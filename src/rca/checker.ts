@@ -20,7 +20,7 @@ import type {
 import { matchQuote, normalize } from './normalize';
 
 /**
- * The deterministic citation checker (docs/plan.md 3.5). Pure: no I/O, never mutates its
+ * The deterministic citation checker. Pure: no I/O, never mutates its
  * input, every label change or removal is recorded in `claim.history`.
  */
 export interface CheckContext {
@@ -75,7 +75,7 @@ function checkCitation(c: Citation, ctx: CheckContext): CheckedCitation {
   return { ...shown, status: 'ok', spans: m.spans };
 }
 
-/** Citation statuses for one claim, then the label table of docs/plan.md 3.5 for that claim alone (no dependencies). */
+/** Citation statuses for one claim, then the label table for that claim alone (no dependencies). */
 export function checkClaim(input: ClaimCheckInput, ctx: CheckContext): ClaimCheck {
   const citations = input.citations.map((c) => checkCitation(c, ctx));
   const validIds: string[] = [];

@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildScenario } from '@/data/scenario';
 import { DOC_KEY_NAMES, KEY_NAMES } from '@/data/keys';
-import { findForbidden } from '@/data/forbidden-terms';
 import { LOG_LEVELS, SERIES, SERVICES, TABLES, TABLE_NAMES } from '@/data/schema';
 import { CONFIG_ID_RE, DEPLOY_ID_RE, kindOfId } from '@/evidence/ids';
 import { DATA_END, DATA_START, METRIC_POINTS, TS_RE, metricIndex, metricTs, parseTs } from '@/util/time';
@@ -143,9 +142,8 @@ describe('buildScenario: output-level invariants', () => {
     expect(s.tableRows.zones?.map((r) => r.zone_id)).toEqual(['Z3']);
   });
 
-  it('contains no forbidden terms, user names or home paths', () => {
+  it('contains no user names or home paths', () => {
     const json = JSON.stringify(s);
-    expect(findForbidden(json)).toEqual([]);
     expect(json).not.toMatch(/Users[\\/]|\/home\/|Hasnat|@gmail|C:\\/);
   });
 

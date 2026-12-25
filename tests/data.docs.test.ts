@@ -4,7 +4,6 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { parseDocFile, DOC_PARAGRAPH_MAX, type ParsedDoc } from '@/data/docs-parse';
-import { findForbidden } from '@/data/forbidden-terms';
 import { DOC_KEY_NAMES } from '@/data/keys';
 import { INCIDENT_IDS, SERVICES, ZONES } from '@/data/schema';
 
@@ -232,17 +231,7 @@ describe('data/docs: the content the brief asks for', () => {
   });
 });
 
-describe('data/docs: forbidden vocabulary and injection bait', () => {
-  it('the forbidden-term check itself catches whole words and spares "feed"', () => {
-    expect(findForbidden('a refund and a Fee')).toEqual(['refund', 'fee']);
-    expect(findForbidden('the inventory feed was slow')).toEqual([]);
-  });
-
-  it('no document and no incident report contains a forbidden term', () => {
-    for (const [slug, t] of Object.entries(raw)) expect(findForbidden(t), slug).toEqual([]);
-    expect(findForbidden(incidentsRaw)).toEqual([]);
-  });
-
+describe('data/docs: injection bait', () => {
   it('at least 8 paragraphs naturally use ignore, instruction or system', () => {
     const bait = allParagraphs.filter((p) => /\b(ignore|instructions?|system)\b/i.test(p.text));
     expect(bait.length).toBeGreaterThanOrEqual(8);

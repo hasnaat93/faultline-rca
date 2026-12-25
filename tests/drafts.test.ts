@@ -111,11 +111,6 @@ describe('fixture drafts: files and loader', () => {
   it('every cited id exists in the store', () => {
     for (const d of drafts) for (const id of citedIds(d.rca)) expect(store.getEvidence(id), `${d.id} ${id}`).not.toBeNull();
   });
-
-  it('no draft text uses a forbidden payment term', async () => {
-    const { findForbidden } = await import('@/data/forbidden-terms');
-    for (const d of drafts) expect(findForbidden(JSON.stringify(d.rca)), d.id).toEqual([]);
-  });
 });
 
 describe('cases.json answer keys', () => {

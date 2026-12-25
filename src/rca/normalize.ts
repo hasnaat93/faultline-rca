@@ -1,4 +1,4 @@
-/** Quote limits (docs/plan.md 3.5). */
+/** Quote limits. */
 export const QUOTE_MIN_SEGMENT = 6;
 export const QUOTE_MIN_TOTAL = 12;
 export const QUOTE_MAX_TOTAL = 240;

@@ -191,7 +191,7 @@ export type RuleId =
   | 'insufficient_no_primary' // insufficient_evidence outcome does not allow primary_cause
   | 'insufficient_hypothesis_cap'; // hypothesis capped at unverified when insufficient
 
-/** The rule as quoted in the UI under "What happened to this sentence". Frozen wording. */
+/** The rule as quoted in the UI under "What happened to this sentence". Do not reword: recordings and tests quote it. */
 export const RULE_TEXT: Record<RuleId, string> = {
   confirmed_needs_two_kinds: 'A confirmed claim needs two valid citations of two different kinds. With fewer it is downgraded to likely.',
   no_valid_citation: 'A confirmed or likely claim with no valid citation is removed.',
