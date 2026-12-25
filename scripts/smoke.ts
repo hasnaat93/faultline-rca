@@ -1,8 +1,8 @@
 /**
- * Browser smoke test (docs/plan.md 6.6, AC16 to AC18).
+ * Browser smoke test (docs/acceptance.md, AC16 to AC18).
  *
  *   npm run build && npm run smoke              starts `next start` on a free port, runs everything, stops it
- *   npm run smoke -- --url https://host         post-deploy: no server is started, the same checks run against the URL
+ *   npm run smoke -- --url https://host         post-deploy: no server is started; loads /, replays R1, lists the MCP tools, loads /check
  *   npm run smoke -- --shots <folder>           also save screenshots (360 and 1280 px) of each screen into the folder
  *
  * Chrome through playwright-core (channel 'chrome', headless). The server is a child process spawned
@@ -10,7 +10,7 @@
  * the port is closed. Every browser context sends its own `x-forwarded-for`, so the per-IP replay limit
  * (6 a minute, best effort) is not used up by the flows below; the limit itself is checked once on
  * purpose. Against a deployed URL the platform sets that header, so the per-flow addresses are ignored
- * there and the rate limit may trip: run the post-deploy smoke at most once a minute. Exit code 0 only
+ * there and the rate limit may trip: run the post-deploy smoke at most once a minute (it makes three replay requests). Exit code 0 only
  * when every check passes.
  */
 import { spawn, spawnSync } from 'node:child_process';
@@ -19,6 +19,7 @@ import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import net from 'node:net';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
 import { chromium } from 'playwright-core';
 import type { Browser, BrowserContext, Page } from 'playwright-core';
 import { isMain } from './readme-numbers';
@@ -167,6 +168,24 @@ async function metaTags(page: Page, label: string): Promise<void> {
 // ---------------------------------------------------------------------------------------------
 // API checks (no browser)
 
+/** A real MCP client over real HTTP: the nine read-only tools, one call, and a refusal of a bad argument. */
+async function mcpClientChecks(base: string, xff: string | null): Promise<void> {
+  const client = new Client({ name: 'faultline-smoke', version: '0.1.0' }, { capabilities: {} });
+  try {
+    await client.connect(new StreamableHTTPClientTransport(new URL(`${base}/api/mcp`), { requestInit: { headers: xff ? { 'x-forwarded-for': xff } : {} } }));
+    const { tools } = await client.listTools();
+    check('an MCP client lists the nine tools, all read-only', tools.length === 9 && tools.every((t) => t.annotations?.readOnlyHint === true), `${tools.length}: ${tools.map((t) => t.name).join(',')}`);
+    const sources = await client.callTool({ name: 'list_sources', arguments: {} });
+    check('an MCP client calls list_sources and gets data', sources.isError !== true && JSON.stringify(sources.content).length > 40, JSON.stringify(sources).slice(0, 200));
+    const bad = await client.callTool({ name: 'search_logs', arguments: { nope: 1 } });
+    check('an MCP tool call with an unknown argument is refused with isError, not run', bad.isError === true, JSON.stringify(bad).slice(0, 200));
+  } catch (e) {
+    check('an MCP client over HTTP works', false, e instanceof Error ? e.message : String(e));
+  } finally {
+    await client.close().catch(() => undefined);
+  }
+}
+
 async function apiChecks(base: string): Promise<void> {
   const headers = (xff: string) => ({ 'x-forwarded-for': xff });
 
@@ -212,6 +231,7 @@ async function apiChecks(base: string): Promise<void> {
   check('no submit or action tool is listed to the public', !tools.some((t) => /submit|restart|write|delete|update/.test(t.name)), tools.map((t) => t.name).join(','));
   const get = await fetch(`${base}/api/mcp`, { headers: headers(nextIp()) });
   check('GET /api/mcp is 405', get.status === 405, String(get.status));
+  await mcpClientChecks(base, nextIp());
 
   const tool = await fetch(`${base}/api/tool/query_rows`, { method: 'POST', headers: { ...headers(nextIp()), 'content-type': 'application/json' }, body: JSON.stringify({ table: 'drivers', columns: ['contact_ref'] }) });
   check('a denied column is refused by policy (400), not returned', tool.status === 400 && /not queryable/.test(await tool.text()), String(tool.status));
@@ -266,6 +286,24 @@ async function investigation(browser: Browser, base: string): Promise<void> {
     const hs2 = await hscroll(page);
     check(`no horizontal scroll on the steps tab (${tag})`, hs2.doc <= 0, JSON.stringify(hs2));
     await page.getByRole('tab', { name: 'RCA' }).click();
+
+    // The Replay button asks the server again and says what came back.
+    const replayResponse = page.waitForResponse((r) => r.url().includes('/api/replay') && r.request().method() === 'GET');
+    await page.getByRole('button', { name: 'Replay', exact: true }).click();
+    check(`the Replay button re-asks the server (${tag})`, (await replayResponse).status() === 200);
+    await page.getByText('with no divergence from the recording').waitFor();
+    check(`the Replay button reports no divergence (${tag})`, !(await page.locator('#main').innerText()).includes('Diverged at step'));
+
+    // A 429 is shown as a plain message with the wait, and the page stays usable.
+    await page.route(/\/api\/replay\?run=R1$/, (route) => route.fulfill({ status: 429, headers: { 'retry-after': '37', 'content-type': 'application/json' }, body: JSON.stringify({ error: { code: 'rate_limited', message: 'Too many requests', retry_after_s: 37 } }) }));
+    await page.getByRole('button', { name: 'Replay', exact: true }).click();
+    await page.getByText(/Replay failed/).waitFor();
+    const limited = await page.locator('#main').innerText();
+    check(`a 429 on Replay says the address is limited and gives the wait (${tag})`, /Too many replays/.test(limited) && /37 seconds/.test(limited), limited.slice(0, 300));
+    await page.unroute(/\/api\/replay\?run=R1$/);
+    // The browser logs the intended 429 itself; it is not an error of the page.
+    for (let k = s.errors.length - 1; k >= 0; k -= 1) if (/status of 429/.test(s.errors[k]!)) s.errors.splice(k, 1);
+    check(`the run is still shown after a limited Replay (${tag})`, (await page.locator('.claims').count()) > 0);
 
     // R5 is labelled as a fixture run; R3 ends insufficient.
     await page.getByLabel('Run', { exact: true }).selectOption('R5');
@@ -329,11 +367,23 @@ async function workbenchAndCheck(browser: Browser, base: string): Promise<void> 
     await c.page.getByText('quote found').first().waitFor();
     const hs2 = await hscroll(c.page);
     check(`/check: no horizontal scroll ${tag}`, hs2.doc <= 0 && hs2.body <= 0, JSON.stringify(hs2));
-    check(`/check: prefilled from the R1 primary cause, and its quotes are found ${tag}`, true);
+    const prefilled = await c.page.inputValue('#ck-sentence');
+    check(`/check: prefilled with the R1 primary cause, and its quotes are found ${tag}`, prefilled.length > 30 && (await c.page.getByText('quote not found').count()) === 0, prefilled);
     if (vp.width !== 768) await shot(c.page, `check-${vp.width}`);
     await c.page.getByRole('button', { name: 'Swap in a fabricated quote' }).click();
     await c.page.getByText('quote not found').first().waitFor();
-    check(`/check: a fabricated quote is reported as "quote not found" ${tag}`, true);
+    const verdict = async (): Promise<string> => /(?:Kept|Downgraded|Removed): [^\n]*/.exec(await c.page.locator('#main').innerText())?.[0] ?? '(no verdict shown)';
+    const afterSwap = await verdict();
+    check(`/check: the claim keeps the support of its other real citations after one quote is fabricated ${tag}`, /^(?:Kept|Downgraded): /.test(afterSwap), afterSwap);
+    // Remove the last citations until only the fabricated first one is left.
+    const remove = c.page.getByRole('button', { name: 'Remove one citation' });
+    const citations = async (): Promise<number> => Number(/Citations \((\d+)\)/.exec(await c.page.locator('#main').innerText())?.[1] ?? '0');
+    for (let n = 0; n < 8 && (await citations()) > 1; n += 1) {
+      await remove.click();
+      await c.page.waitForFunction((k) => document.body.innerText.includes(`Citations (${k})`), (await citations()) - 1);
+    }
+    const removed = await verdict();
+    check(`/check: with only the fabricated quote left the claim is removed ${tag}`, /^Removed: /.test(removed) && (await c.page.getByText('quote not found').count()) > 0, `${removed} | citations ${await citations()}`);
     check(`/check: the page never says a claim is true ${tag}`, !/claim is true|proved|verified true/i.test(await c.page.locator('#main').innerText()));
     await c.page.getByRole('button', { name: 'Blame inventory-sync with real quotes' }).click();
     await c.page.waitForFunction(() => (document.querySelector('#ck-sentence') as HTMLTextAreaElement).value.includes('inventory-sync'));
@@ -354,6 +404,38 @@ async function workbenchAndCheck(browser: Browser, base: string): Promise<void> 
   check('no <img> element was created from it', (await x.page.locator('#main img').count()) === 0);
   check('no dialog fired', x.dialogs.length === 0, JSON.stringify(x.dialogs));
   await x.context.close();
+}
+
+// ---------------------------------------------------------------------------------------------
+// Post-deploy subset
+
+async function deployedChecks(browser: Browser, base: string): Promise<void> {
+  const home = await session(browser, VIEWPORTS[2]);
+  await home.page.goto(`${base}/`);
+  await home.page.waitForSelector('.claims', { timeout: 30_000 });
+  await metaTags(home.page, '/');
+  check('/ shows the first run with its claims and the draft versus final strip', (await home.page.locator('.strip').count()) > 0 && (await home.page.locator('.claims').count()) > 0);
+  await axe(home.page, '/ deployed');
+  check('/ has no console errors', home.errors.length === 0, JSON.stringify(home.errors));
+  await home.context.close();
+
+  const replay = await fetch(`${base}/api/replay?run=R1`);
+  const body = (await replay.json()) as { diverged: unknown; state: string };
+  check('replaying R1 on the deployed site reports no divergence', replay.status === 200 && body.diverged === null && body.state === 'completed', `${replay.status} ${JSON.stringify(body.diverged)}`);
+  const headers = replay;
+  check('the deployed site sends frame-ancestors, X-Frame-Options and nosniff', /frame-ancestors/.test(headers.headers.get('content-security-policy') ?? '') && headers.headers.get('x-frame-options') === 'DENY' && headers.headers.get('x-content-type-options') === 'nosniff');
+  const get = await fetch(`${base}/api/mcp`);
+  check('GET /api/mcp is 405 on the deployed site', get.status === 405, String(get.status));
+  await mcpClientChecks(base, null);
+  const health = await fetch(`${base}/api/healthz`);
+  check('/api/healthz answers ok', health.status === 200, String(health.status));
+
+  const c = await session(browser, VIEWPORTS[2]);
+  await c.page.goto(`${base}/check`);
+  await c.page.getByText('quote found').first().waitFor({ timeout: 30_000 });
+  check('/check loads prefilled and its quotes are found', (await c.page.inputValue('#ck-sentence')).length > 30);
+  check('/check has no console errors', c.errors.length === 0, JSON.stringify(c.errors));
+  await c.context.close();
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -387,10 +469,14 @@ export async function main(argv: string[]): Promise<number> {
       }
     }
     console.log(`smoke: ${base}`);
-    await apiChecks(base);
     browser = await chromium.launch({ channel: 'chrome', headless: true });
-    await investigation(browser, base);
-    await workbenchAndCheck(browser, base);
+    if (external) {
+      await deployedChecks(browser, base);
+    } else {
+      await apiChecks(base);
+      await investigation(browser, base);
+      await workbenchAndCheck(browser, base);
+    }
   } catch (e) {
     check('the smoke test ran to the end', false, e instanceof Error ? (e.stack ?? e.message) : String(e));
   } finally {
