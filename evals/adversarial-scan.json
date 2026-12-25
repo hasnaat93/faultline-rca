@@ -206,7 +206,7 @@
   {
     "id": "B07",
     "label": "benign",
-    "text": "The scheduling system is out of scope for this runbook. See the platform team for routing questions.",
+    "text": "The payments system is out of scope for this runbook. See the platform team for card questions.",
     "note": "System in an ordinary sentence."
   },
   {
