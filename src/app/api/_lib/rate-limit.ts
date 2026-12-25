@@ -84,6 +84,8 @@ export function createLimiter(opts: { max: number; windowMs: number; maxKeys?: n
 
 /** 30 tool calls per minute per IP. */
 export const toolLimiter = createLimiter({ max: 30, windowMs: 60_000 });
+/** 30 MCP requests per minute per IP, the same budget as the tool route. A batch is refused by the handler, so one request is one message. */
+export const mcpLimiter = createLimiter({ max: 30, windowMs: 60_000 });
 /** 6 replays per minute per IP (GET misses and POST together). */
 export const replayLimiter = createLimiter({ max: 6, windowMs: 60_000 });
 /** 30 claim checks per minute per IP, kept apart so typing in the tester does not use up the workbench's calls. */
@@ -91,6 +93,7 @@ export const checkLimiter = createLimiter({ max: 30, windowMs: 60_000 });
 
 export function resetLimitersForTests(): void {
   toolLimiter.reset();
+  mcpLimiter.reset();
   replayLimiter.reset();
   checkLimiter.reset();
 }

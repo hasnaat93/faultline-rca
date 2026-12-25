@@ -423,3 +423,78 @@ describe('the 2026-07-28 request era (modern leg of the handler)', () => {
     expect((await handler.fetch(modern('tools/list', {}, { origin: 'https://evil.example' }))).status).toBe(403);
   });
 });
+
+describe('one message per request and a time budget', () => {
+  const call = (id: number) => ({ jsonrpc: '2.0', id, method: 'tools/call', params: { name: 'list_sources', arguments: {} } });
+
+  it('a JSON-RPC batch is refused with 400 and runs no tool, on both doors', async () => {
+    const calling = new Proxy(store, {
+      get(target, prop, receiver) {
+        if (prop === 'info') return () => { infoCalls++; return target.info(); };
+        return Reflect.get(target, prop, receiver);
+      },
+    });
+    let infoCalls = 0;
+    const h = createHandler(calling);
+    try {
+      const batch = [call(1), call(2), call(3)];
+      for (const res of [await h.fetch(post(batch)), await h.fetchAs('orchestrator', post(batch)), await h.fetch(post([]))]) {
+        expect(res.status).toBe(400);
+        const body = (await res.json()) as { error: { code: number; message: string } };
+        expect(body.error.code).toBe(-32600);
+        expect(body.error.message).toMatch(/batch/i);
+      }
+      expect(infoCalls).toBe(0);
+      // A single message still works through the same handler.
+      expect((await h.fetch(post(call(4)))).status).toBe(200);
+      expect(infoCalls).toBe(1);
+    } finally {
+      await h.close();
+    }
+  });
+
+  it('counts the body while reading it, with no Content-Length, before the batch check', async () => {
+    const huge = new Request(URL_, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', accept: ACCEPT },
+      body: new ReadableStream<Uint8Array>({
+        start(c) {
+          c.enqueue(new TextEncoder().encode(`[${' '.repeat(MAX_BODY_BYTES + 1)}]`));
+          c.close();
+        },
+      }),
+      duplex: 'half',
+    } as RequestInit);
+    expect(huge.headers.get('content-length')).toBeNull();
+    expect((await handler.fetch(huge)).status).toBe(413);
+  });
+
+  it('a request that runs past the time budget gets 504, not the late answer', async () => {
+    const slow = new Proxy(store, {
+      get(target, prop, receiver) {
+        if (prop === 'info') {
+          return () => {
+            const end = Date.now() + 60;
+            while (Date.now() < end); // a tool that holds the thread
+            return target.info();
+          };
+        }
+        return Reflect.get(target, prop, receiver);
+      },
+    });
+    const h = createHandler(slow, { timeBudgetMs: 20 });
+    try {
+      const res = await h.fetch(post(call(1)));
+      expect(res.status).toBe(504);
+      expect(((await res.json()) as { error: { message: string } }).error.message).toBe('Time budget exceeded');
+    } finally {
+      await h.close();
+    }
+    const fast = createHandler(store, { timeBudgetMs: 5000 });
+    try {
+      expect((await fast.fetch(post(call(2)))).status).toBe(200);
+    } finally {
+      await fast.close();
+    }
+  });
+});

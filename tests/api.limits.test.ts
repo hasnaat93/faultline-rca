@@ -23,6 +23,7 @@ import * as runs from '@/app/api/runs/route';
 import * as replay from '@/app/api/replay/route';
 import * as tool from '@/app/api/tool/[name]/route';
 import * as check from '@/app/api/check/route';
+import * as mcp from '@/app/api/mcp/route';
 
 const BASE = 'http://localhost';
 const CACHE = 'public, s-maxage=3600, stale-while-revalidate=86400';
@@ -77,6 +78,7 @@ describe('every route: runtime and duration', () => {
     ['replay', replay],
     ['tool', tool],
     ['check', check],
+    ['mcp', mcp],
   ])('%s runs on node with maxDuration 10', (_n, mod) => {
     expect(mod.runtime).toBe('nodejs');
     expect(mod.maxDuration).toBe(10);
@@ -212,6 +214,20 @@ describe('rate limit', () => {
     expect((await err(limited)).code).toBe('rate_limited');
     expect((await replay.POST(post('/api/replay', { run: 'R1' }, ip))).status).toBe(429);
     expect(replayRun).toHaveBeenCalledTimes(6);
+  });
+
+  it('allows 30 MCP requests a minute per IP, then 429 with Retry-After; another address is not affected', async () => {
+    const ip = { 'x-forwarded-for': '203.0.113.70' };
+    const ping = (headers: Record<string, string>) =>
+      mcp.POST(post('/api/mcp', { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'list_sources', arguments: {} } }, { accept: 'application/json, text/event-stream', ...headers }));
+    for (let i = 0; i < 30; i++) expect((await ping(ip)).status, `call ${i + 1}`).toBe(200);
+    const limited = await ping(ip);
+    expect(limited.status).toBe(429);
+    expect(Number(limited.headers.get('retry-after'))).toBeGreaterThanOrEqual(1);
+    expect((await err(limited)).code).toBe('rate_limited');
+    expect((await ping({ 'x-forwarded-for': '203.0.113.71' })).status).toBe(200);
+    // Its own budget: the tool route is not used up by MCP calls.
+    expect((await callTool('list_sources', {}, ip)).status).toBe(200);
   });
 
   it('a 429 is never cacheable', async () => {

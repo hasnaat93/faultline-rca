@@ -27,6 +27,14 @@ export interface McpFetchHandler {
   close(): Promise<void>;
 }
 
+/** Wall-clock budget of one request, in milliseconds. The hosted route allows ten seconds in all. */
+export const TIME_BUDGET_MS = 8000;
+
+export interface HandlerOptions {
+  /** Overrides `TIME_BUDGET_MS`; tests use a small value. */
+  timeBudgetMs?: number;
+}
+
 const HEADERS = { 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' } as const;
 
 function jsonError(status: number, code: number, message: string, extra?: Record<string, string>): Response {
@@ -63,7 +71,34 @@ export function originAllowed(request: Request): boolean {
   return parsed.host.toLowerCase() === host.toLowerCase();
 }
 
-export function createHandler(store: Store): McpFetchHandler {
+/** The request body as text, or null when it is longer than `max` bytes (counted while reading, so a missing or false Content-Length does not help). */
+async function readCapped(request: Request, max: number): Promise<string | null> {
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  if (request.body) {
+    const reader = request.body.getReader();
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > max) {
+        await reader.cancel().catch(() => undefined);
+        return null;
+      }
+      chunks.push(value);
+    }
+  }
+  const bytes = new Uint8Array(total);
+  let at = 0;
+  for (const c of chunks) {
+    bytes.set(c, at);
+    at += c.byteLength;
+  }
+  return new TextDecoder().decode(bytes);
+}
+
+export function createHandler(store: Store, options: HandlerOptions = {}): McpFetchHandler {
+  const timeBudgetMs = options.timeBudgetMs ?? TIME_BUDGET_MS;
   // One strict modern handler per caller. Legacy (2025-era) requests, which the 2.6.0 client
   // speaks, are routed by hand to a stateless transport that answers JSON: the SDK's own legacy
   // leg answers with an event stream, which this endpoint must never do.
@@ -110,15 +145,41 @@ export function createHandler(store: Store): McpFetchHandler {
     if (Number.isFinite(declared) && declared > MAX_BODY_BYTES) {
       return jsonError(413, -32000, `Request body too large (limit ${MAX_BODY_BYTES} bytes)`);
     }
+    const started = Date.now();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const overBudget = new Promise<Response>((resolve) => {
+      timer = setTimeout(() => resolve(jsonError(504, -32603, 'Time budget exceeded')), timeBudgetMs);
+    });
     try {
-      const res = (await isLegacyRequest(request, undefined, { maxRequestBodySize: MAX_BODY_BYTES }))
-        ? await serveLegacy(caller, request)
-        : await modernFor(caller).fetch(request);
-      const out = new Response(res.body, res);
-      for (const [k, v] of Object.entries(HEADERS)) out.headers.set(k, v);
-      return out;
+      const work = (async (): Promise<Response> => {
+        // One JSON-RPC message per request: a batch would run many tool calls under one rate-limit hit.
+        const text = await readCapped(request, MAX_BODY_BYTES);
+        if (text === null) return jsonError(413, -32000, `Request body too large (limit ${MAX_BODY_BYTES} bytes)`);
+        let parsed: unknown;
+        try {
+          parsed = JSON.parse(text);
+        } catch {
+          parsed = undefined; // the transport answers a body that is not JSON
+        }
+        if (Array.isArray(parsed)) return jsonError(400, -32600, 'Batch requests are not supported: send one message per request');
+        const headers = new Headers(request.headers);
+        headers.delete('content-length');
+        const once = new Request(request.url, { method: 'POST', headers, body: text });
+        const res = (await isLegacyRequest(once, undefined, { maxRequestBodySize: MAX_BODY_BYTES }))
+          ? await serveLegacy(caller, once)
+          : await modernFor(caller).fetch(once);
+        const out = new Response(res.body, res);
+        for (const [k, v] of Object.entries(HEADERS)) out.headers.set(k, v);
+        return out;
+      })();
+      work.catch(() => undefined); // an answer that comes after the budget is dropped
+      const res = await Promise.race([work, overBudget]);
+      // Tool calls are synchronous, so a timer cannot cut one short: if the work itself overran, say so too.
+      return Date.now() - started > timeBudgetMs && res.status !== 504 ? jsonError(504, -32603, 'Time budget exceeded') : res;
     } catch {
       return jsonError(500, -32603, 'Internal error');
+    } finally {
+      clearTimeout(timer);
     }
   }
 
