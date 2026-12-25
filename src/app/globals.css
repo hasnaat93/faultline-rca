@@ -242,10 +242,7 @@ code,
 }
 
 .site-footer {
-  width: calc(100% - 2 * var(--gutter));
-  padding-inline: 0;
-  border-top: 1px solid var(--hair);
-  padding-block: var(--s4);
+  padding-block: 0 var(--s4);
   color: var(--muted);
   font-size: 14px;
   line-height: 20px;
@@ -253,6 +250,15 @@ code,
 
 .site-footer p {
   margin: 0;
+  padding-top: var(--s4);
+  border-top: 1px solid var(--hair);
+}
+
+.intro {
+  max-width: 90ch;
+  margin: 0 0 var(--s3);
+  font-size: 16px;
+  line-height: 24px;
 }
 
 /* ---------- Controls ---------- */
@@ -406,7 +412,7 @@ code,
 
 .run-controls .select {
   flex: 1 1 120px;
-  max-width: 240px;
+  max-width: 560px;
 }
 
 .provenance-note {
@@ -544,9 +550,29 @@ code,
 }
 
 .strip-example {
-  margin-top: var(--s3);
-  padding-top: var(--s3);
+  margin-top: var(--s6);
+  padding-block: var(--s3);
   border-top: 1px solid var(--hair);
+  border-bottom: 1px solid var(--hair);
+}
+
+.strip-marker {
+  font-weight: 600;
+}
+
+.replay-without {
+  margin-top: var(--s2);
+}
+
+.replay-without summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.drop-list {
+  margin-block: var(--s2);
 }
 
 .example-label {

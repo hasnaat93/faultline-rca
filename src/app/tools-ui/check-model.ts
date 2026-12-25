@@ -259,6 +259,20 @@ export function claimOutcome(response: CheckResponse): ClaimOutcome {
   return { from, to, status, line };
 }
 
+/**
+ * When a citation failed but the claim kept its label, say why. The checker keeps a claim as long
+ * as its valid citations still meet the rule, so a failed quote beside enough good ones changes
+ * nothing, and a reader should not take that for a missed fabrication.
+ */
+export function discardedCitationNote(response: CheckResponse): string | null {
+  const { citations, status, label } = response.claim;
+  const failed = citations.filter((c) => c.status !== 'ok').length;
+  if (failed === 0 || status !== 'kept' || label === 'unverified') return null;
+  const what = failed === 1 ? '1 citation failed and was discarded' : `${failed} citations failed and were discarded`;
+  const why = label === 'confirmed' ? 'two valid sources of different kinds remain' : 'a valid citation remains';
+  return `${what}. A failed citation counts as no support, but the claim keeps its label because ${why}.`;
+}
+
 /** Citations the checker could not find in this run's ledger (the cue for the "ignore seen-in-run" hint). */
 export function hasNotSeen(response: CheckResponse): boolean {
   return response.claim.citations.some((c) => c.status === 'not_seen');

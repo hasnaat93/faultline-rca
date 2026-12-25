@@ -16,6 +16,7 @@ import {
   canRemoveCitation,
   canSwapQuote,
   claimOutcome,
+  discardedCitationNote,
   hasNotSeen,
   highlightSegments,
   markConfirmed,
@@ -29,6 +30,7 @@ import {
   type ClaimDraft,
   type R1Claim,
 } from '@/app/tools-ui/check-model';
+import { RECORDINGS } from '@rec';
 import { getDataset, getStore } from '@/data/load';
 import { checkRca } from '@/rca/checker';
 import { CITATION_STATUSES, RULE_TEXT, type Rca } from '@/rca/model';
@@ -350,6 +352,22 @@ describe('reading the answer', () => {
     const removed = claimOutcome(check(asDraft(buildPresets(stand, F1_CLAIM, UNSEEN_CANDIDATES)[3]!.claim), stand.ledger));
     expect(removed).toMatchObject({ to: 'removed', status: 'removed' });
     expect(removed.line).toMatch(/^Removed: likely to removed/);
+  });
+
+  it('a failed citation beside enough good ones is explained, and a clean check says nothing extra', () => {
+    // The recorded R1 claim is confirmed on three citations, as the tester loads it.
+    const r1 = r1ClaimFromReplay(RECORDINGS.R1 as unknown as Parameters<typeof r1ClaimFromReplay>[0])!;
+    const valid = r1.claim;
+    expect(valid.citations.length).toBeGreaterThanOrEqual(3);
+    expect(discardedCitationNote(check(valid, r1.ledger))).toBeNull();
+    const swapped = check(swapInFabricatedQuote(valid), r1.ledger);
+    expect(swapped.claim.citations[0]!.status).toBe('quote_missing');
+    expect(swapped.claim.status).toBe('kept');
+    expect(discardedCitationNote(swapped)).toBe('1 citation failed and was discarded. A failed citation counts as no support, but the claim keeps its label because two valid sources of different kinds remain.');
+    // When the failure does change the label, the rule line says so and the note stays out of the way.
+    const removedAll = check({ ...valid, citations: valid.citations.map((c) => ({ ...c, quote: FABRICATED_QUOTE })) }, r1.ledger);
+    expect(removedAll.claim.status).toBe('removed');
+    expect(discardedCitationNote(removedAll)).toBeNull();
   });
 
   it('the start of an item text is a quote the checker finds', () => {

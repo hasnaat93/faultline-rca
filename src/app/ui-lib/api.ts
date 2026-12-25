@@ -49,9 +49,19 @@ const cache = new Map<string, PipelineResult>();
 /**
  * One replay of an unmodified recording. The default GET is cacheable at the CDN, so a result is
  * also kept in memory per run (replays are limited per IP). `fresh` asks the server again, which
- * runs the real tools and checker once more; it is what the Replay button does.
+ * runs the real tools and checker once more; it is what the Replay button does. `drop` lists
+ * evidence ids the server removes before the replay (a POST, never cached or remembered), which is
+ * how a visitor sees a diverged run.
  */
-export async function loadReplay(run: string, opts: { fresh?: boolean; signal?: AbortSignal } = {}): Promise<PipelineResult> {
+export async function loadReplay(run: string, opts: { fresh?: boolean; drop?: readonly string[]; signal?: AbortSignal } = {}): Promise<PipelineResult> {
+  if (opts.drop && opts.drop.length > 0) {
+    return getJson<PipelineResult>('/api/replay', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ run, drop: [...opts.drop] }),
+      signal: opts.signal,
+    });
+  }
   if (!opts.fresh) {
     const hit = cache.get(run);
     if (hit) return hit;

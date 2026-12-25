@@ -1,5 +1,6 @@
 import type { PipelineResult } from '@/agent/types';
 import { buildStrip, CLEAN_TEXT, FIXTURE_PHRASE, type StripModel, type StripReason } from '../ui-lib/strip';
+import { labelText, OBJECTION_TYPE_TEXT } from '../ui-lib/labels';
 import { LabelChip } from './Chips';
 
 function ReasonLine({ reason }: { reason: StripReason }) {
@@ -60,6 +61,14 @@ function StripBody({ strip, onShowEvidence, evidenceLabel }: { strip: StripModel
             </dd>
           </div>
         )}
+        {final && !final.struck && reason?.kind === 'reviewer' && reason.type === OBJECTION_TYPE_TEXT.contradicted && reason.status === 'unaddressed' && (
+          <div className="strip-row">
+            <dt>Note</dt>
+            <dd className="strip-marker">
+              {labelText(final.label)} by the checker, contradicted by the reviewer. The checker proves that a quote exists, not that the sentence follows from it.
+            </dd>
+          </div>
+        )}
       </dl>
       <p className="strip-foot small">
         {strip.otherChanged > 0 && <span className="muted">{strip.otherChanged} other {strip.otherChanged === 1 ? 'sentence was' : 'sentences were'} downgraded or removed. </span>}
@@ -82,17 +91,13 @@ export type ExampleState =
 export interface DraftVsFinalProps {
   result: PipelineResult;
   onShowEvidence?: (id: string, trigger: HTMLElement) => void;
-  /** For a clean run: the run that shows a strike (R5), loaded separately. */
-  example?: ExampleState;
-  onOpenRun?: (runId: string) => void;
 }
 
 /**
  * The strip above the fold: the draft's primary-cause sentence, the same sentence after review
- * and checking, and one line saying why. For a clean run it says so and shows the strike from the
- * fixture-draft run as a second example, labelled as such.
+ * and checking, and one line saying why. For a clean run it says so.
  */
-export function DraftVsFinal({ result, onShowEvidence, example, onOpenRun }: DraftVsFinalProps) {
+export function DraftVsFinal({ result, onShowEvidence }: DraftVsFinalProps) {
   const strip = buildStrip(result);
   return (
     <section className="strip" aria-labelledby="strip-title">
@@ -100,27 +105,38 @@ export function DraftVsFinal({ result, onShowEvidence, example, onOpenRun }: Dra
         Draft versus final
       </h2>
       <StripBody strip={strip} onShowEvidence={onShowEvidence} evidenceLabel={`Show the evidence for ${strip.claimId ?? ''}`} />
-      {strip.kind === 'clean' && example && example.status !== 'none' && (
-        <div className="strip-example">
-          <p className="example-label">
-            <strong>Second example:</strong> {FIXTURE_PHRASE}
-          </p>
-          {example.status === 'loading' && <p className="muted small">Loading the example.</p>}
-          {example.status === 'error' && <p className="muted small">The example could not be loaded (code {example.code}).</p>}
-          {example.status === 'ready' && (
-            <>
-              <StripBody strip={buildStrip(example.result)} evidenceLabel="" />
-              {onOpenRun && (
-                <p className="small">
-                  <button type="button" className="link-button" onClick={() => onOpenRun(example.runId)}>
-                    Open {example.runId}
-                  </button>
-                </p>
-              )}
-            </>
+    </section>
+  );
+}
+
+/**
+ * For a clean run: the strike from the fixture-draft run as a second example, labelled as such.
+ * It sits below the RCA so that a sentence the reviewer contradicted is not the first thing read.
+ */
+export function SecondExample({ example, onOpenRun }: { example: ExampleState; onOpenRun?: (runId: string) => void }) {
+  if (example.status === 'none') return null;
+  return (
+    <section className="strip-example" aria-labelledby="example-title">
+      <h2 id="example-title" className="strip-title">
+        Second example: what a change looks like
+      </h2>
+      <p className="example-label">{FIXTURE_PHRASE_SENTENCE}</p>
+      {example.status === 'loading' && <p className="muted small">Loading the example.</p>}
+      {example.status === 'error' && <p className="muted small">The example could not be loaded (code {example.code}).</p>}
+      {example.status === 'ready' && (
+        <>
+          <StripBody strip={buildStrip(example.result)} evidenceLabel="" />
+          {onOpenRun && (
+            <p className="small">
+              <button type="button" className="link-button" onClick={() => onOpenRun(example.runId)}>
+                Open the fixture-draft run
+              </button>
+            </p>
           )}
-        </div>
+        </>
       )}
     </section>
   );
 }
+
+const FIXTURE_PHRASE_SENTENCE = `This is a ${FIXTURE_PHRASE}.`;

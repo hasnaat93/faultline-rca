@@ -121,6 +121,8 @@ export function CheckClaim(): ReactNode {
     setTouched(true);
     pending.current = { immediate: false, focus: false };
     setClaim(next);
+    // The line under the buttons describes the last button edit; a typed change makes it untrue.
+    setOrigin('');
   }, []);
   /** A button edit: checked at once, and on a phone the report heading gets focus. */
   const act = useCallback((next: ClaimDraft, why: string) => {

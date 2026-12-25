@@ -11,7 +11,8 @@ import type { CheckedRca, CheckReport, Objection, Rca, Review } from '@/rca/mode
 import type { PipelineResult, TraceStep } from '@/agent/types';
 import { ClaimList } from '@/app/components/ClaimList';
 import { DivergedBanner, divergedText } from '@/app/components/DivergedBanner';
-import { DraftVsFinal } from '@/app/components/DraftVsFinal';
+import { DraftVsFinal, SecondExample } from '@/app/components/DraftVsFinal';
+import { ReplayWithout } from '@/app/components/ReplayWithout';
 import { EvidencePanel } from '@/app/components/EvidencePanel';
 import { InvestigationView } from '@/app/components/InvestigationView';
 import { OutcomeLine } from '@/app/components/OutcomeLine';
@@ -24,6 +25,7 @@ import { compactJson, formatCost, formatTokens } from '@/app/ui-lib/format';
 import { highlightSegments } from '@/app/ui-lib/highlight';
 import { outcomeModel } from '@/app/ui-lib/outcome';
 import { buildStrip, CLEAN_TEXT, isCleanRun } from '@/app/ui-lib/strip';
+import { INTRO, replayNoteText, runOptionText } from '@/app/ui-lib/runs';
 import type { RunSummary } from '@/app/api-types';
 
 /**
@@ -462,15 +464,36 @@ describe('draft versus final strip', () => {
     expect(CLEAN_TEXT).toBe('Reviewer approved. The checker changed nothing in this run.');
   });
 
-  it('a clean run shows the fixture-draft strike as its second example, labelled', () => {
+  it('a clean run shows the fixture-draft strike as its second example, labelled, and not inside the strip', () => {
     const fixture = fixtureScenario();
-    const html = renderToStaticMarkup(
-      h(DraftVsFinal, { result: result(cleanScenario()), example: { status: 'ready', runId: 'R5', result: fixture }, onOpenRun: () => {} }),
-    );
+    const example = { status: 'ready' as const, runId: 'R5', result: fixture };
+    expect(renderToStaticMarkup(h(DraftVsFinal, { result: result(cleanScenario()) }))).not.toContain('Second example');
+    const html = renderToStaticMarkup(h(SecondExample, { example, onOpenRun: () => {} }));
     expect(html).toContain('reviewer run on a fixture draft, not an investigation');
     expect(html).toContain('Inventory slowness caused the Z3 outage.');
     expect(html).toContain('alternative not excluded');
-    expect(html).toContain('Open R5');
+    expect(html).toContain('Open the fixture-draft run');
+    expect(renderToStaticMarkup(h(SecondExample, { example: { status: 'none' } }))).toBe('');
+  });
+
+  it('on the investigation screen the second example comes after the RCA tabs, and only for a clean run', () => {
+    const runs = [{ run_id: 'R1', incident_id: 'INC-1042', title: 't', reporter_message: 'm', label: 'x', state: 'completed', meta: meta('R1') }];
+    const example = { status: 'ready' as const, runId: 'R5', result: fixtureScenario() };
+    const render = (r: PipelineResult) =>
+      renderToStaticMarkup(h(InvestigationView, { runs, runId: 'R1', result: r, title: 't', example, onSelectRun: () => {}, onReplay: () => {}, replaying: false, replayNote: null }));
+    const clean = render(result(cleanScenario()));
+    expect(clean.indexOf('Second example')).toBeGreaterThan(clean.indexOf('role="tablist"'));
+    expect(render(result(struckScenario()))).not.toContain('Second example');
+  });
+
+  it('an unaddressed contradiction beside a kept label is marked in the strip', () => {
+    const r = fixtureScenario();
+    const plain = renderToStaticMarkup(h(DraftVsFinal, { result: r }));
+    expect(plain).not.toContain('contradicted by the reviewer');
+    const contradicted = structuredClone(r);
+    contradicted.objections[0]!.type = 'contradicted';
+    const html = renderToStaticMarkup(h(DraftVsFinal, { result: contradicted }));
+    expect(html).toContain('Confirmed by the checker, contradicted by the reviewer.');
   });
 
   it('a downgraded primary cause shows draft, final with its new label, and the checker rule', () => {
@@ -620,7 +643,34 @@ describe('screen states and banners', () => {
     expect(html).toContain('US$0.01');
     expect(html).toContain('Replay');
     expect(html).toContain('Customers in Harbour Row (Z3) are seeing');
-    expect(html).toContain('R5: INC-1042 (fixture draft)');
+    expect(html).toContain('INC-1042, a reviewer checks a fixture draft with a wrong cause (not an investigation) (R5)');
+    expect(html).not.toContain('R5: INC-1042');
+  });
+
+  it('the first screen says what the tool does and for whom, and runs are named by what they show', () => {
+    expect(INTRO).toMatch(/on-call engineer/);
+    expect(INTRO).toMatch(/checks every quote with code/);
+    expect(runOptionText({ run_id: 'R3', incident_id: 'INC-1057' })).toBe('INC-1057, evidence is missing, so the answer is "insufficient" (R3)');
+    expect(runOptionText({ run_id: 'R9', incident_id: 'INC-1' })).toBe('INC-1 (R9)');
+  });
+
+  it('the incident bar offers the cited items for a replay without evidence, and nothing when none are cited', () => {
+    const html = view(result(struckScenario()));
+    expect(html).toContain('Replay without some evidence');
+    expect(html).toContain('DEP-0232');
+    expect(renderToStaticMarkup(h(ReplayWithout, { ids: [], busy: false, onReplay: () => {} }))).toBe('');
+    const withIds = renderToStaticMarkup(h(ReplayWithout, { ids: ['DEP-0232', 'LOG-1'], busy: false, onReplay: () => {} }));
+    expect(withIds.match(/type="checkbox"/g)).toHaveLength(2);
+    expect(withIds).toMatch(/<button[^>]*disabled=""[^>]*>Replay without the chosen items/);
+  });
+
+  it('the replay note says what was removed and where the run diverged', () => {
+    const d = { seq: 0, role: 'orchestrator' as const, tool: 'list_sources', expectedHash: 'a', actualHash: 'b' };
+    expect(replayNoteText({ diverged: null }, [])).toContain('with no divergence from the recording');
+    expect(replayNoteText({ diverged: d }, ['DEP-0232', 'LOG-1'])).toBe(
+      'Replayed without DEP-0232, LOG-1. Diverged at step 1. Press Replay to run the unmodified recording again.',
+    );
+    expect(replayNoteText({ diverged: null }, ['DEP-0232'])).toContain('No divergence');
   });
 
   it('next steps each say they need human approval; an insufficient outcome emphasises the open questions', () => {
@@ -731,6 +781,19 @@ describe('client helpers', () => {
     expect(e).toMatchObject({ code: 'network' });
     vi.stubGlobal('fetch', async () => new Response('<html>', { status: 502 }));
     await expect(loadRuns()).rejects.toMatchObject({ code: 'bad_response', status: 502 });
+  });
+
+  it('a replay with dropped ids is a POST of the run and the ids, and is never remembered', async () => {
+    const seen: Array<{ url: string; method?: string; body?: string }> = [];
+    vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+      seen.push({ url, method: init?.method, body: init?.body as string });
+      return new Response(JSON.stringify({ runId: 'R1', diverged: { seq: 0 } }), { status: 200 });
+    });
+    await loadReplay('R1', { fresh: true, drop: ['DEP-0232', 'LOG-1'] });
+    expect(seen[0]).toEqual({ url: '/api/replay', method: 'POST', body: JSON.stringify({ run: 'R1', drop: ['DEP-0232', 'LOG-1'] }) });
+    await loadReplay('R1');
+    expect(seen[1]).toMatchObject({ url: '/api/replay?run=R1' });
+    expect(seen[1]!.method).toBeUndefined();
   });
 
   it('keeps a replay in memory so switching runs does not spend the per-IP replay limit, and `fresh` asks again', async () => {

@@ -7,6 +7,7 @@ import type { ExampleState } from './components/DraftVsFinal';
 import { InvestigationView } from './components/InvestigationView';
 import { EmptyState, ErrorState, LoadingState } from './components/States';
 import { loadReplay, loadRuns, UiError } from './ui-lib/api';
+import { INTRO, replayNoteText, runOptionText } from './ui-lib/runs';
 import { useAfter } from './ui-lib/hooks';
 import { isCleanRun } from './ui-lib/strip';
 
@@ -33,8 +34,18 @@ function initialRun(runs: readonly RunSummary[]): string | null {
   return runs.find((r) => r.run_id === FIRST_RUN)?.run_id ?? runs[0]!.run_id;
 }
 
-/** The investigation screen: loads the run list and one replay, with its loading, empty and error states. */
+/** One plain sentence on what the tool does and for whom, then the investigation. */
 export default function InvestigationPage() {
+  return (
+    <>
+      <p className="intro">{INTRO}</p>
+      <Investigation />
+    </>
+  );
+}
+
+/** The investigation screen: loads the run list and one replay, with its loading, empty and error states. */
+function Investigation() {
   const [runs, setRuns] = useState<Runs>({ status: 'loading' });
   const [runId, setRunId] = useState<string | null>(null);
   const [replay, setReplay] = useState<Replay>({ status: 'loading' });
@@ -101,26 +112,27 @@ export default function InvestigationPage() {
     window.history.replaceState(null, '', url);
   }, []);
 
-  const onReplay = useCallback(() => {
-    if (runId === null) return;
-    const mine = ++serial.current;
-    setReplaying(true);
-    setReplayNote(null);
-    loadReplay(runId, { fresh: true })
-      .then((r) => {
-        if (mine !== serial.current) return;
-        setReplay({ status: 'ready', result: r });
-        setReplayNote(
-          r.diverged ? `Replayed. Diverged at step ${r.diverged.seq + 1}.` : `Replayed just now: the real tools and the checker ran again, with no divergence from the recording.`,
-        );
-      })
-      .catch((e: unknown) => {
-        if (mine === serial.current) setReplayNote(`Replay failed (code ${describe(e).code}). ${describe(e).message}`);
-      })
-      .finally(() => {
-        if (mine === serial.current) setReplaying(false);
-      });
-  }, [runId]);
+  const onReplay = useCallback(
+    (drop: readonly string[] = []) => {
+      if (runId === null) return;
+      const mine = ++serial.current;
+      setReplaying(true);
+      setReplayNote(null);
+      loadReplay(runId, { fresh: true, drop })
+        .then((r) => {
+          if (mine !== serial.current) return;
+          setReplay({ status: 'ready', result: r });
+          setReplayNote(replayNoteText(r, drop));
+        })
+        .catch((e: unknown) => {
+          if (mine === serial.current) setReplayNote(`Replay failed (code ${describe(e).code}). ${describe(e).message}`);
+        })
+        .finally(() => {
+          if (mine === serial.current) setReplaying(false);
+        });
+    },
+    [runId],
+  );
 
   const loading = runs.status === 'loading' || (runs.status === 'ready' && runs.runs.length > 0 && replay.status === 'loading');
   const still = useAfter(3000, loading);
@@ -174,7 +186,7 @@ function RunPicker({ runs, runId, onSelect }: { runs: readonly RunSummary[]; run
       <select id="run-loading" className="select" value={runId} onChange={(e) => onSelect(e.target.value)}>
         {runs.map((r) => (
           <option key={r.run_id} value={r.run_id}>
-            {r.run_id}: {r.incident_id}
+            {runOptionText(r)}
           </option>
         ))}
       </select>

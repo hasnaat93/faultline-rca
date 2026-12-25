@@ -2,7 +2,7 @@ import type { ReactNode, Ref } from 'react';
 import type { CheckResponse } from '@/app/api-types';
 import { kindOfId } from '@/evidence/ids';
 import { CITATION_STATUS_TEXT } from '@/rca/model';
-import { claimOutcome, hasNotSeen, isCitationStatus, STATUS_RULE } from './check-model';
+import { claimOutcome, discardedCitationNote, hasNotSeen, isCitationStatus, STATUS_RULE } from './check-model';
 import { FaultRule } from '../components/FaultRule';
 import { KindChip, LabelChip } from '../components/Chips';
 import { Highlighted } from './ui-bits';
@@ -22,6 +22,7 @@ interface Props {
 export function CheckReport({ response, sentence, ignoreSeen, headingRef }: Props): ReactNode {
   const outcome = claimOutcome(response);
   const removed = outcome.to === 'removed';
+  const discarded = discardedCitationNote(response);
   return (
     <div className={ck.reportBody}>
       <h2 ref={headingRef} tabIndex={-1} className={ck.reportHeading} id="check-report-heading">
@@ -56,6 +57,8 @@ export function CheckReport({ response, sentence, ignoreSeen, headingRef }: Prop
       ) : (
         <p className={ck.rule}>No claim rule changed this claim.</p>
       )}
+
+      {discarded ? <p className={ck.rule}>{discarded}</p> : null}
 
       {response.claim.history.length > 0 ? (
         <>

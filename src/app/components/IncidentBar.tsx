@@ -4,6 +4,8 @@ import { useId, useRef, useState } from 'react';
 import type { RunSummary } from '../api-types';
 import { formatCost, formatTokens } from '../ui-lib/format';
 import { useOverflow } from '../ui-lib/hooks';
+import { ReplayWithout } from './ReplayWithout';
+import { runOptionText } from '../ui-lib/runs';
 
 export interface IncidentBarProps {
   runs: readonly RunSummary[];
@@ -13,18 +15,16 @@ export interface IncidentBarProps {
   /** The reporter's message, or null if the id is unknown. */
   message: string | null;
   onSelectRun: (id: string) => void;
-  onReplay: () => void;
+  onReplay: (drop?: readonly string[]) => void;
+  /** Evidence ids the RCA of this run cites; offered for "Replay without some evidence". */
+  citedIds?: readonly string[];
   replaying: boolean;
   /** Result of the last replay, announced politely. */
   replayNote: string | null;
 }
 
-function optionText(r: RunSummary): string {
-  return `${r.run_id}: ${r.incident_id}${r.meta.mode === 'review-fixture' ? ' (fixture draft)' : ''}`;
-}
-
 /** Incident id and title, the reporter's message (two lines, expandable), the run selector and the provenance line with the Replay button. */
-export function IncidentBar({ runs, runId, incidentId, title, message, onSelectRun, onReplay, replaying, replayNote }: IncidentBarProps) {
+export function IncidentBar({ runs, runId, incidentId, title, message, onSelectRun, onReplay, citedIds = [], replaying, replayNote }: IncidentBarProps) {
   const [open, setOpen] = useState(false);
   const msgRef = useRef<HTMLParagraphElement>(null);
   const overflow = useOverflow(msgRef, message);
@@ -56,11 +56,11 @@ export function IncidentBar({ runs, runId, incidentId, title, message, onSelectR
         <select id={selectId} className="select" value={runId} onChange={(e) => onSelectRun(e.target.value)}>
           {runs.map((r) => (
             <option key={r.run_id} value={r.run_id}>
-              {optionText(r)}
+              {runOptionText(r)}
             </option>
           ))}
         </select>
-        <button type="button" className="button primary" onClick={onReplay} disabled={replaying} aria-busy={replaying}>
+        <button type="button" className="button primary" onClick={() => onReplay()} disabled={replaying} aria-busy={replaying}>
           {replaying ? 'Replaying' : 'Replay'}
         </button>
       </div>
@@ -97,6 +97,7 @@ export function IncidentBar({ runs, runId, incidentId, title, message, onSelectR
           </dl>
         )}
         <p className="small muted provenance-note">The tools and the checker run again on every replay. Only the model's decisions are recorded.</p>
+        <ReplayWithout key={runId} ids={citedIds} busy={replaying} onReplay={onReplay} />
         <p className="small replay-note" role="status" aria-live="polite">
           {replayNote}
         </p>

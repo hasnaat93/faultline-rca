@@ -294,6 +294,22 @@ async function investigation(browser: Browser, base: string): Promise<void> {
     await page.getByText('with no divergence from the recording').waitFor();
     check(`the Replay button reports no divergence (${tag})`, !(await page.locator('#main').innerText()).includes('Diverged at step'));
 
+    // The first screen says what the tool is for, in words a visitor can read, and the footer lines up with the page.
+    check(`the first screen says what Faultline does and for whom (${tag})`, /on-call engineer/.test(await page.locator('.intro').innerText()));
+    const lefts = await page.evaluate(() => ({ main: document.querySelector('#main .intro')!.getBoundingClientRect().left, footer: document.querySelector('.site-footer p')!.getBoundingClientRect().left }));
+    check(`the footer text starts where the page content starts (${tag})`, Math.abs(lefts.main - lefts.footer) < 1, JSON.stringify(lefts));
+    check(`the runs are named by what they show, not by a bare id (${tag})`, (await page.getByLabel('Run', { exact: true }).locator('option').allInnerTexts()).every((t) => /\(R\d\)$/.test(t) && !/^R\d:/.test(t)));
+
+    // Replay without evidence: the diverged banner can be reached from the page.
+    await page.getByText('Replay without some evidence').click();
+    await page.getByLabel('DEP-0232').check();
+    await page.getByRole('button', { name: 'Replay without the chosen items' }).click();
+    await page.getByText(/Replayed without DEP-0232\. Diverged at step/).waitFor();
+    check(`dropping a cited item shows the diverged banner (${tag})`, (await page.locator('.banner.is-diverged').count()) === 1);
+    await page.getByRole('button', { name: 'Replay', exact: true }).click();
+    await page.getByText('with no divergence from the recording').waitFor();
+    check(`Replay returns to the unmodified recording (${tag})`, (await page.locator('.banner.is-diverged').count()) === 0);
+
     // A 429 is shown as a plain message with the wait, and the page stays usable.
     await page.route(/\/api\/replay\?run=R1$/, (route) => route.fulfill({ status: 429, headers: { 'retry-after': '37', 'content-type': 'application/json' }, body: JSON.stringify({ error: { code: 'rate_limited', message: 'Too many requests', retry_after_s: 37 } }) }));
     await page.getByRole('button', { name: 'Replay', exact: true }).click();
@@ -375,6 +391,7 @@ async function workbenchAndCheck(browser: Browser, base: string): Promise<void> 
     const verdict = async (): Promise<string> => /(?:Kept|Downgraded|Removed): [^\n]*/.exec(await c.page.locator('#main').innerText())?.[0] ?? '(no verdict shown)';
     const afterSwap = await verdict();
     check(`/check: the claim keeps the support of its other real citations after one quote is fabricated ${tag}`, /^(?:Kept|Downgraded): /.test(afterSwap), afterSwap);
+    check(`/check: the report says the failed citation was discarded and why the label stays ${tag}`, /1 citation failed and was discarded/.test(await c.page.locator('#main').innerText()));
     // Remove the last citations until only the fabricated first one is left.
     const remove = c.page.getByRole('button', { name: 'Remove one citation' });
     const citations = async (): Promise<number> => Number(/Citations \((\d+)\)/.exec(await c.page.locator('#main').innerText())?.[1] ?? '0');

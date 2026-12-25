@@ -6,10 +6,10 @@ import type { CheckedRca, Rca } from '@/rca/model';
 import type { RunSummary } from '../api-types';
 import { findClaim, struckCount, viewClaimsFromDraft, viewClaimsFromFinal } from '../ui-lib/claims';
 import { useMediaQuery, WIDE_QUERY } from '../ui-lib/hooks';
-import { FIXTURE_LABEL } from '../ui-lib/strip';
+import { FIXTURE_LABEL, isCleanRun } from '../ui-lib/strip';
 import { ClaimList } from './ClaimList';
 import { DivergedBanner } from './DivergedBanner';
-import { DraftVsFinal, type ExampleState } from './DraftVsFinal';
+import { DraftVsFinal, SecondExample, type ExampleState } from './DraftVsFinal';
 import { EvidencePanel } from './EvidencePanel';
 import { IncidentBar } from './IncidentBar';
 import { OutcomeLine } from './OutcomeLine';
@@ -30,7 +30,7 @@ export interface InvestigationViewProps {
   title: string;
   example: ExampleState;
   onSelectRun: (id: string) => void;
-  onReplay: () => void;
+  onReplay: (drop?: readonly string[]) => void;
   replaying: boolean;
   replayNote: string | null;
 }
@@ -39,6 +39,13 @@ export interface InvestigationViewProps {
 function taintedIds(final: CheckedRca | null): string[] {
   const out: string[] = [];
   for (const c of final?.claims ?? []) for (const ct of c.citations) if (ct.status === 'tainted' && !out.includes(ct.evidence_id)) out.push(ct.evidence_id);
+  return out;
+}
+
+/** Ids the RCA of a run cites (the checked one, else the draft), in order of first use. */
+function citedIds(result: PipelineResult): string[] {
+  const out: string[] = [];
+  for (const c of (result.final ?? result.draft)?.claims ?? []) for (const ct of c.citations) if (!out.includes(ct.evidence_id)) out.push(ct.evidence_id);
   return out;
 }
 
@@ -148,6 +155,18 @@ export function InvestigationView(props: InvestigationViewProps) {
   const incidentMessage = runs.find((r) => r.run_id === runId)?.reporter_message ?? null;
   const fixture = result.mode === 'review-fixture';
 
+  const ids = useMemo(() => citedIds(result), [result]);
+
+  /** The evidence panel belongs to the sentence list, so changing tab clears the choice. */
+  const changeTab = useCallback(
+    (next: Tab) => {
+      if (next === tab) return;
+      setTab(next);
+      setSelectedId(null);
+    },
+    [tab],
+  );
+
   const select = useCallback(
     (id: string, trigger: HTMLElement) => {
       triggerRef.current = trigger;
@@ -188,7 +207,7 @@ export function InvestigationView(props: InvestigationViewProps) {
     else if (e.key === 'End') next = TABS.length - 1;
     if (next < 0) return;
     e.preventDefault();
-    setTab(TABS[next]!.id);
+    changeTab(TABS[next]!.id);
     document.getElementById(`${tabsId}-tab-${TABS[next]!.id}`)?.focus();
   };
 
@@ -212,6 +231,7 @@ export function InvestigationView(props: InvestigationViewProps) {
         message={incidentMessage}
         onSelectRun={onSelectRun}
         onReplay={onReplay}
+        citedIds={ids}
         replaying={replaying}
         replayNote={replayNote}
       />
@@ -221,7 +241,7 @@ export function InvestigationView(props: InvestigationViewProps) {
         </div>
       )}
       {result.diverged && <DivergedBanner divergence={result.diverged} />}
-      <DraftVsFinal result={result} example={example} onShowEvidence={select} onOpenRun={onSelectRun} />
+      <DraftVsFinal result={result} onShowEvidence={select} />
       <OutcomeLine result={result} />
 
       <div className="split">
@@ -237,7 +257,7 @@ export function InvestigationView(props: InvestigationViewProps) {
                 aria-controls={`${tabsId}-panel-${t.id}`}
                 tabIndex={tab === t.id ? 0 : -1}
                 className="tab"
-                onClick={() => setTab(t.id)}
+                onClick={() => changeTab(t.id)}
                 onKeyDown={(e) => onTabKey(e, i)}
               >
                 {t.text}
@@ -316,6 +336,7 @@ export function InvestigationView(props: InvestigationViewProps) {
           </dialog>
         )}
       </div>
+      {isCleanRun(result) && <SecondExample example={example} onOpenRun={onSelectRun} />}
     </>
   );
 }
