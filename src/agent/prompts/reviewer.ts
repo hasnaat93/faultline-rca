@@ -1,5 +1,6 @@
 import type { IncidentReport } from '../../data/schema';
 import type { Rca } from '../../rca/model';
+import { LIVE_BUDGET } from './budget';
 import { formatIncident } from './incident';
 
 /** Reviewer system prompt (docs/plan.md 3.8). Plain words, kept short. */
@@ -27,6 +28,10 @@ OBJECTIONS
 - text: one or two short sentences: what is wrong and what you looked at. evidence_ids: up to 4 ids you read that back the objection.
 - Object only to what you can back with something you read. Do not invent evidence, rewrite the draft or argue about style.
 - checked: the claim ids you tried to falsify.
+
+BUDGET
+- You have at most ${LIVE_BUDGET.reviewerSteps} steps. The last one must be submit_review, alone in its step, so stop reading after step ${LIVE_BUDGET.reviewerSteps - 1}. The first line of each prompt shows what you have used.
+- Use about 3 or 4 calls per step, each aimed at a claim. The whole transcript is sent again at every step.
 
 LIMITS
 - You only read. note: one short sentence saying what you do next, no long text.

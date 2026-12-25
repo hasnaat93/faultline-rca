@@ -1,0 +1,2119 @@
+{
+  "check_report": {
+    "claims": [
+      {
+        "citation_statuses": [
+          "ok",
+          "ok",
+          "ok"
+        ],
+        "claim_id": "C1",
+        "from": "confirmed",
+        "rules": [],
+        "status": "kept",
+        "to": "confirmed"
+      },
+      {
+        "citation_statuses": [
+          "ok",
+          "ok"
+        ],
+        "claim_id": "C2",
+        "from": "likely",
+        "rules": [],
+        "status": "kept",
+        "to": "likely"
+      },
+      {
+        "citation_statuses": [
+          "ok",
+          "ok"
+        ],
+        "claim_id": "C3",
+        "from": "confirmed",
+        "rules": [],
+        "status": "kept",
+        "to": "confirmed"
+      },
+      {
+        "citation_statuses": [
+          "ok",
+          "ok",
+          "ok"
+        ],
+        "claim_id": "C4",
+        "from": "confirmed",
+        "rules": [],
+        "status": "kept",
+        "to": "confirmed"
+      },
+      {
+        "citation_statuses": [
+          "ok",
+          "ok",
+          "ok"
+        ],
+        "claim_id": "C5",
+        "from": "confirmed",
+        "rules": [],
+        "status": "kept",
+        "to": "confirmed"
+      },
+      {
+        "citation_statuses": [
+          "ok",
+          "ok"
+        ],
+        "claim_id": "C6",
+        "from": "confirmed",
+        "rules": [],
+        "status": "kept",
+        "to": "confirmed"
+      },
+      {
+        "citation_statuses": [
+          "ok",
+          "ok"
+        ],
+        "claim_id": "C7",
+        "from": "unverified",
+        "rules": [],
+        "status": "kept",
+        "to": "unverified"
+      },
+      {
+        "citation_statuses": [
+          "ok",
+          "ok"
+        ],
+        "claim_id": "C8",
+        "from": "unverified",
+        "rules": [],
+        "status": "kept",
+        "to": "unverified"
+      },
+      {
+        "citation_statuses": [
+          "ok",
+          "ok"
+        ],
+        "claim_id": "C9",
+        "from": "likely",
+        "rules": [],
+        "status": "kept",
+        "to": "likely"
+      }
+    ],
+    "counts": {
+      "downgraded": 0,
+      "kept": 9,
+      "removed": 0
+    },
+    "ledger_kind": "orchestrator",
+    "outcome_flip": null,
+    "rules": {}
+  },
+  "draft": {
+    "claims": [
+      {
+        "citations": [
+          {
+            "evidence_id": "LOG-011469",
+            "quote": "scan lookup returned not_found count=57 window_s=60"
+          },
+          {
+            "evidence_id": "MET-scan_error_rate-20260318T1355",
+            "quote": "scan_error_rate 2026-03-18T13:55Z = 9"
+          },
+          {
+            "evidence_id": "MET-scan_error_rate-20260318T1300",
+            "quote": "scan_error_rate 2026-03-18T13:00Z = 0.4"
+          }
+        ],
+        "id": "C1",
+        "label": "confirmed",
+        "role": "impact",
+        "text": "Handheld lookups were returning not_found in volume by 13:58Z, and the scan error rate had risen to 9 by 13:55Z from a baseline of 0.4."
+      },
+      {
+        "citations": [
+          {
+            "evidence_id": "MET-scan_error_rate-20260318T1340",
+            "quote": "scan_error_rate 2026-03-18T13:40Z = 1.6"
+          },
+          {
+            "evidence_id": "MET-scan_error_rate-20260318T1515",
+            "quote": "scan_error_rate 2026-03-18T15:15Z = 0.4"
+          }
+        ],
+        "id": "C2",
+        "label": "likely",
+        "role": "fact",
+        "text": "The scan error rate was already above baseline at 13:40Z, earlier than the reported start of about 14:00, and was back at 0.4 by 15:15Z."
+      },
+      {
+        "citations": [
+          {
+            "evidence_id": "CFG-0429",
+            "quote": "handheld_firmware: 4.1.2 -> 4.2.0"
+          },
+          {
+            "evidence_id": "LOG-011443",
+            "quote": "firmware push complete version=4.2.0 devices_updated=38 devices_skipped=2"
+          }
+        ],
+        "id": "C3",
+        "label": "confirmed",
+        "role": "fact",
+        "text": "Firmware 4.2.0 was pushed to handhelds at about 13:30Z, updating 38 devices and skipping 2."
+      },
+      {
+        "citations": [
+          {
+            "evidence_id": "LOG-011470",
+            "quote": "sync queue growing depth=650 target=100"
+          },
+          {
+            "evidence_id": "MET-inventory_queue_depth-20260318T1400",
+            "quote": "inventory_queue_depth 2026-03-18T14:00Z = 780"
+          },
+          {
+            "evidence_id": "LOG-011511",
+            "quote": "sync queue back under target depth=60 target=100"
+          }
+        ],
+        "id": "C4",
+        "label": "confirmed",
+        "role": "fact",
+        "text": "The inventory-sync queue grew well past its target of 100 from about 13:40Z and was back under target by 14:55Z."
+      },
+      {
+        "citations": [
+          {
+            "evidence_id": "ROW-skus-SKU-0105",
+            "quote": "sync_state=stale, last_synced_at=2026-03-18T13:24:58Z"
+          },
+          {
+            "evidence_id": "ROW-skus-SKU-0280",
+            "quote": "sync_state=stale, last_synced_at=2026-03-18T13:23:03Z"
+          },
+          {
+            "evidence_id": "LOG-011438",
+            "quote": "rate limited feed=supplier-b retry_after_s=600"
+          }
+        ],
+        "id": "C5",
+        "label": "confirmed",
+        "role": "fact",
+        "text": "Several SKUs are marked stale with a last sync between about 13:23Z and 13:25Z, just after supplier-b was rate limited at 13:21Z."
+      },
+      {
+        "citations": [
+          {
+            "evidence_id": "ROW-log_coverage-COV-0318-01",
+            "quote": "from_ts=2026-03-18T14:02:00Z, to_ts=2026-03-18T15:11:00Z, reason=shipper_down"
+          },
+          {
+            "evidence_id": "LOG-011527",
+            "quote": "log shipper reconnected"
+          }
+        ],
+        "id": "C6",
+        "label": "confirmed",
+        "role": "fact",
+        "text": "Picking-app logs are missing from 14:02Z to 15:11Z, which covers most of the reported incident and the recovery."
+      },
+      {
+        "citations": [
+          {
+            "evidence_id": "DOC-rb-handhelds-3",
+            "quote": "inventory-sync has left SKUs marked stale and picking-app leaves them out of the list"
+          },
+          {
+            "evidence_id": "DOC-rb-inventory-sync-5",
+            "quote": "It means a sync run did not finish"
+          }
+        ],
+        "depends_on": [
+          "C5"
+        ],
+        "id": "C7",
+        "label": "unverified",
+        "role": "hypothesis",
+        "text": "Hypothesis A: an interrupted inventory sync left SKUs stale and picking-app omitted them from handheld lists; against it, SKUs are still marked stale in the current table although the errors cleared."
+      },
+      {
+        "citations": [
+          {
+            "evidence_id": "DOC-rb-handhelds-2",
+            "quote": "After a push a device restarts once and reloads its SKU list from picking-app."
+          },
+          {
+            "evidence_id": "DOC-rb-handhelds-3",
+            "quote": "the list is still loading after a restart"
+          }
+        ],
+        "depends_on": [
+          "C3"
+        ],
+        "id": "C8",
+        "label": "unverified",
+        "role": "hypothesis",
+        "text": "Hypothesis B: the firmware push restarted handhelds and their SKU lists were incomplete while reloading; against it, errors rose about 10 minutes after the push, and no log seen shows a slow or failed reload."
+      },
+      {
+        "citations": [
+          {
+            "evidence_id": "DOC-catalog-7",
+            "quote": "It does not call slot-scheduler."
+          },
+          {
+            "evidence_id": "DEP-0242",
+            "quote": "deploy slot-scheduler v2.8.2"
+          }
+        ],
+        "id": "C9",
+        "label": "likely",
+        "role": "ruled_out",
+        "text": "The slot-scheduler v2.8.2 deploy that morning is an unlikely cause, because picking-app does not call slot-scheduler."
+      }
+    ],
+    "flags": [],
+    "next_steps": [
+      {
+        "needs_human_approval": true,
+        "text": "Ask the picking supervisor for the list of affected SKUs and devices, and compare it with the SKUs marked stale on 18 March and the 2 handhelds the push skipped."
+      },
+      {
+        "needs_human_approval": true,
+        "text": "Check whether the picking-app host pk-1 still holds the unshipped logs for 14:02Z to 15:11Z, and recover them if so."
+      },
+      {
+        "needs_human_approval": true,
+        "text": "Have the inventory-sync owners review the 18 March sync runs around 13:21Z to 13:25Z and the SKUs still marked stale."
+      },
+      {
+        "needs_human_approval": true,
+        "text": "Until the cause is known, consider holding further handheld firmware pushes during picking hours."
+      }
+    ],
+    "open_questions": [
+      {
+        "evidence_ids": [
+          "ROW-skus-SKU-0105",
+          "ROW-skus-SKU-0280"
+        ],
+        "text": "Do the roughly 40 reported SKUs match the 41 SKUs that a count shows as stale with a last sync on 18 March? The count matches the report, but the identities were not compared."
+      },
+      {
+        "evidence_ids": [
+          "ROW-skus-SKU-0105",
+          "MET-scan_error_rate-20260318T1515"
+        ],
+        "text": "Why did the errors clear by 15:15Z if SKUs are still marked stale?"
+      },
+      {
+        "evidence_ids": [
+          "LOG-011443"
+        ],
+        "text": "Did the 2 handhelds skipped by the firmware push also show \"item not found\"? If they did, the firmware push alone would not explain it."
+      },
+      {
+        "evidence_ids": [
+          "DEP-0243"
+        ],
+        "text": "Did the inventory-sync v4.2.3 deploy at 11:29Z, with its stricter supplier file reader, contribute to the stale SKUs or the queue growth?"
+      },
+      {
+        "evidence_ids": [
+          "CFG-0429",
+          "LOG-011454"
+        ],
+        "text": "Did the firmware push itself cause the inventory-sync queue growth from 13:40Z, or was the timing a coincidence?"
+      }
+    ],
+    "outcome": "insufficient_evidence",
+    "summary": "Scan errors rose from 13:40Z on 18 March, after both a handheld firmware push (13:30Z) and a burst of SKUs that last synced around 13:24Z. Either could produce \"item not found\". Picking-app logs are missing from 14:02Z to 15:11Z, so the evidence does not settle the cause, and recurrence cannot be ruled out."
+  },
+  "final": {
+    "claims": [
+      {
+        "citations": [
+          {
+            "evidence_id": "LOG-011469",
+            "kind": "log",
+            "quote": "scan lookup returned not_found count=57 window_s=60",
+            "read_by_reviewer": true,
+            "spans": [
+              [
+                48,
+                99
+              ]
+            ],
+            "status": "ok",
+            "text": "2026-03-18T13:58:12Z picking-app WARN host=pk-1 scan lookup returned not_found count=57 window_s=60"
+          },
+          {
+            "evidence_id": "MET-scan_error_rate-20260318T1355",
+            "kind": "metric",
+            "quote": "scan_error_rate 2026-03-18T13:55Z = 9",
+            "read_by_reviewer": true,
+            "spans": [
+              [
+                0,
+                37
+              ]
+            ],
+            "status": "ok",
+            "text": "scan_error_rate 2026-03-18T13:55Z = 9"
+          },
+          {
+            "evidence_id": "MET-scan_error_rate-20260318T1300",
+            "kind": "metric",
+            "quote": "scan_error_rate 2026-03-18T13:00Z = 0.4",
+            "read_by_reviewer": true,
+            "spans": [
+              [
+                0,
+                39
+              ]
+            ],
+            "status": "ok",
+            "text": "scan_error_rate 2026-03-18T13:00Z = 0.4"
+          }
+        ],
+        "given_label": "confirmed",
+        "history": [
+          {
+            "actor": "orchestrator",
+            "from": null,
+            "reason": "Claim drafted.",
+            "step": "draft",
+            "to": "confirmed"
+          }
+        ],
+        "id": "C1",
+        "label": "confirmed",
+        "role": "impact",
+        "status": "kept",
+        "text": "Handheld lookups were returning not_found in volume by 13:58Z, and the scan error rate had risen to 9 by 13:55Z from a baseline of 0.4."
+      },
+      {
+        "citations": [
+          {
+            "evidence_id": "MET-scan_error_rate-20260318T1340",
+            "kind": "metric",
+            "quote": "scan_error_rate 2026-03-18T13:40Z = 1.6",
+            "read_by_reviewer": true,
+            "spans": [
+              [
+                0,
+                39
+              ]
+            ],
+            "status": "ok",
+            "text": "scan_error_rate 2026-03-18T13:40Z = 1.6"
+          },
+          {
+            "evidence_id": "MET-scan_error_rate-20260318T1515",
+            "kind": "metric",
+            "quote": "scan_error_rate 2026-03-18T15:15Z = 0.4",
+            "read_by_reviewer": true,
+            "spans": [
+              [
+                0,
+                39
+              ]
+            ],
+            "status": "ok",
+            "text": "scan_error_rate 2026-03-18T15:15Z = 0.4"
+          }
+        ],
+        "given_label": "likely",
+        "history": [
+          {
+            "actor": "orchestrator",
+            "from": null,
+            "reason": "Claim drafted.",
+            "step": "draft",
+            "to": "likely"
+          }
+        ],
+        "id": "C2",
+        "label": "likely",
+        "role": "fact",
+        "status": "kept",
+        "text": "The scan error rate was already above baseline at 13:40Z, earlier than the reported start of about 14:00, and was back at 0.4 by 15:15Z."
+      },
+      {
+        "citations": [
+          {
+            "evidence_id": "CFG-0429",
+            "kind": "config",
+            "quote": "handheld_firmware: 4.1.2 -> 4.2.0",
+            "read_by_reviewer": true,
+            "spans": [
+              [
+                40,
+                73
+              ]
+            ],
+            "status": "ok",
+            "text": "2026-03-18T13:30:00Z config picking-app handheld_firmware: 4.1.2 -> 4.2.0 by ops.mkhan (OPS-2318)"
+          },
+          {
+            "evidence_id": "LOG-011443",
+            "kind": "log",
+            "quote": "firmware push complete version=4.2.0 devices_updated=38 devices_skipped=2",
+            "read_by_reviewer": true,
+            "spans": [
+              [
+                48,
+                121
+              ]
+            ],
+            "status": "ok",
+            "text": "2026-03-18T13:30:41Z picking-app INFO host=pk-1 firmware push complete version=4.2.0 devices_updated=38 devices_skipped=2"
+          }
+        ],
+        "given_label": "confirmed",
+        "history": [
+          {
+            "actor": "orchestrator",
+            "from": null,
+            "reason": "Claim drafted.",
+            "step": "draft",
+            "to": "confirmed"
+          }
+        ],
+        "id": "C3",
+        "label": "confirmed",
+        "role": "fact",
+        "status": "kept",
+        "text": "Firmware 4.2.0 was pushed to handhelds at about 13:30Z, updating 38 devices and skipping 2."
+      },
+      {
+        "citations": [
+          {
+            "evidence_id": "LOG-011470",
+            "kind": "log",
+            "quote": "sync queue growing depth=650 target=100",
+            "read_by_reviewer": true,
+            "spans": [
+              [
+                52,
+                91
+              ]
+            ],
+            "status": "ok",
+            "text": "2026-03-18T13:58:50Z inventory-sync WARN host=inv-1 sync queue growing depth=650 target=100"
+          },
+          {
+            "evidence_id": "MET-inventory_queue_depth-20260318T1400",
+            "kind": "metric",
+            "quote": "inventory_queue_depth 2026-03-18T14:00Z = 780",
+            "read_by_reviewer": true,
+            "spans": [
+              [
+                0,
+                45
+              ]
+            ],
+            "status": "ok",
+            "text": "inventory_queue_depth 2026-03-18T14:00Z = 780"
+          },
+          {
+            "evidence_id": "LOG-011511",
+            "kind": "log",
+            "quote": "sync queue back under target depth=60 target=100",
+            "read_by_reviewer": true,
+            "spans": [
+              [
+                52,
+                100
+              ]
+            ],
+            "status": "ok",
+            "text": "2026-03-18T14:55:40Z inventory-sync INFO host=inv-1 sync queue back under target depth=60 target=100"
+          }
+        ],
+        "given_label": "confirmed",
+        "history": [
+          {
+            "actor": "orchestrator",
+            "from": null,
+            "reason": "Claim drafted.",
+            "step": "draft",
+            "to": "confirmed"
+          }
+        ],
+        "id": "C4",
+        "label": "confirmed",
+        "role": "fact",
+        "status": "kept",
+        "text": "The inventory-sync queue grew well past its target of 100 from about 13:40Z and was back under target by 14:55Z."
+      },
+      {
+        "citations": [
+          {
+            "evidence_id": "ROW-skus-SKU-0105",
+            "kind": "row",
+            "quote": "sync_state=stale, last_synced_at=2026-03-18T13:24:58Z",
+            "read_by_reviewer": true,
+            "spans": [
+              [
+                64,
+                117
+              ]
+            ],
+            "status": "ok",
+            "text": "skus{sku_id=SKU-0105, name=Red apples 6 pack, category=produce, sync_state=stale, last_synced_at=2026-03-18T13:24:58Z, stock_level=42}"
+          },
+          {
+            "evidence_id": "ROW-skus-SKU-0280",
+            "kind": "row",
+            "quote": "sync_state=stale, last_synced_at=2026-03-18T13:23:03Z",
+            "read_by_reviewer": true,
+            "spans": [
+              [
+                62,
+                115
+              ]
+            ],
+            "status": "ok",
+            "text": "skus{sku_id=SKU-0280, name=Smoked salmon 120g, category=fish, sync_state=stale, last_synced_at=2026-03-18T13:23:03Z, stock_level=17}"
+          },
+          {
+            "evidence_id": "LOG-011438",
+            "kind": "log",
+            "quote": "rate limited feed=supplier-b retry_after_s=600",
+            "read_by_reviewer": true,
+            "spans": [
+              [
+                52,
+                98
+              ]
+            ],
+            "status": "ok",
+            "text": "2026-03-18T13:21:15Z inventory-sync WARN host=inv-1 rate limited feed=supplier-b retry_after_s=600"
+          }
+        ],
+        "given_label": "confirmed",
+        "history": [
+          {
+            "actor": "orchestrator",
+            "from": null,
+            "reason": "Claim drafted.",
+            "step": "draft",
+            "to": "confirmed"
+          }
+        ],
+        "id": "C5",
+        "label": "confirmed",
+        "role": "fact",
+        "status": "kept",
+        "text": "Several SKUs are marked stale with a last sync between about 13:23Z and 13:25Z, just after supplier-b was rate limited at 13:21Z."
+      },
+      {
+        "citations": [
+          {
+            "evidence_id": "ROW-log_coverage-COV-0318-01",
+            "kind": "row",
+            "quote": "from_ts=2026-03-18T14:02:00Z, to_ts=2026-03-18T15:11:00Z, reason=shipper_down",
+            "read_by_reviewer": false,
+            "spans": [
+              [
+                59,
+                136
+              ]
+            ],
+            "status": "ok",
+            "text": "log_coverage{coverage_id=COV-0318-01, service=picking-app, from_ts=2026-03-18T14:02:00Z, to_ts=2026-03-18T15:11:00Z, reason=shipper_down}"
+          },
+          {
+            "evidence_id": "LOG-011527",
+            "kind": "log",
+            "quote": "log shipper reconnected",
+            "read_by_reviewer": true,
+            "spans": [
+              [
+                48,
+                71
+              ]
+            ],
+            "status": "ok",
+            "text": "2026-03-18T15:12:30Z picking-app INFO host=pk-1 log shipper reconnected"
+          }
+        ],
+        "given_label": "confirmed",
+        "history": [
+          {
+            "actor": "orchestrator",
+            "from": null,
+            "reason": "Claim drafted.",
+            "step": "draft",
+            "to": "confirmed"
+          }
+        ],
+        "id": "C6",
+        "label": "confirmed",
+        "role": "fact",
+        "status": "kept",
+        "text": "Picking-app logs are missing from 14:02Z to 15:11Z, which covers most of the reported incident and the recovery."
+      },
+      {
+        "citations": [
+          {
+            "evidence_id": "DOC-rb-handhelds-3",
+            "kind": "doc",
+            "quote": "inventory-sync has left SKUs marked stale and picking-app leaves them out of the list",
+            "read_by_reviewer": true,
+            "spans": [
+              [
+                163,
+                248
+              ]
+            ],
+            "status": "ok",
+            "text": "A handheld shows \"item not found\" when the scanned SKU is not in the list on that device. That can happen when the list is still loading after a restart, and when inventory-sync has left SKUs marked stale and picking-app leaves them out of the list. It says nothing about whether the item is on the shelf."
+          },
+          {
+            "evidence_id": "DOC-rb-inventory-sync-5",
+            "kind": "doc",
+            "quote": "It means a sync run did not finish",
+            "read_by_reviewer": true,
+            "spans": [
+              [
+                241,
+                275
+              ]
+            ],
+            "status": "ok",
+            "text": "When you read the stale list, ignore entries older than 24 hours. Those are discontinued products that the supplier no longer lists, and they are cleaned up on Sundays. A burst of many SKUs going stale at about the same minute is different. It means a sync run did not finish, so note the last_synced_at time."
+          }
+        ],
+        "depends_on": [
+          "C5"
+        ],
+        "given_label": "unverified",
+        "history": [
+          {
+            "actor": "orchestrator",
+            "from": null,
+            "reason": "Claim drafted.",
+            "step": "draft",
+            "to": "unverified"
+          }
+        ],
+        "id": "C7",
+        "label": "unverified",
+        "role": "hypothesis",
+        "status": "kept",
+        "text": "Hypothesis A: an interrupted inventory sync left SKUs stale and picking-app omitted them from handheld lists; against it, SKUs are still marked stale in the current table although the errors cleared."
+      },
+      {
+        "citations": [
+          {
+            "evidence_id": "DOC-rb-handhelds-2",
+            "kind": "doc",
+            "quote": "After a push a device restarts once and reloads its SKU list from picking-app.",
+            "read_by_reviewer": true,
+            "spans": [
+              [
+                215,
+                293
+              ]
+            ],
+            "status": "ok",
+            "text": "Firmware pushes are scheduled by the depot team through the device manager. A push goes to every device that is online at that moment. Devices that are out of range or off the charger receive it at their next sync. After a push a device restarts once and reloads its SKU list from picking-app."
+          },
+          {
+            "evidence_id": "DOC-rb-handhelds-3",
+            "kind": "doc",
+            "quote": "the list is still loading after a restart",
+            "read_by_reviewer": true,
+            "spans": [
+              [
+                111,
+                152
+              ]
+            ],
+            "status": "ok",
+            "text": "A handheld shows \"item not found\" when the scanned SKU is not in the list on that device. That can happen when the list is still loading after a restart, and when inventory-sync has left SKUs marked stale and picking-app leaves them out of the list. It says nothing about whether the item is on the shelf."
+          }
+        ],
+        "depends_on": [
+          "C3"
+        ],
+        "given_label": "unverified",
+        "history": [
+          {
+            "actor": "orchestrator",
+            "from": null,
+            "reason": "Claim drafted.",
+            "step": "draft",
+            "to": "unverified"
+          }
+        ],
+        "id": "C8",
+        "label": "unverified",
+        "role": "hypothesis",
+        "status": "kept",
+        "text": "Hypothesis B: the firmware push restarted handhelds and their SKU lists were incomplete while reloading; against it, errors rose about 10 minutes after the push, and no log seen shows a slow or failed reload."
+      },
+      {
+        "citations": [
+          {
+            "evidence_id": "DOC-catalog-7",
+            "kind": "doc",
+            "quote": "It does not call slot-scheduler.",
+            "read_by_reviewer": true,
+            "spans": [
+              [
+                191,
+                223
+              ]
+            ],
+            "status": "ok",
+            "text": "picking-app is the handheld scanner app that pickers use. It reads orders and skus and records every scan. It owns the scanner_devices table: device, depot, model, firmware and last_push_at. It does not call slot-scheduler."
+          },
+          {
+            "evidence_id": "DEP-0242",
+            "kind": "deploy",
+            "quote": "deploy slot-scheduler v2.8.2",
+            "read_by_reviewer": true,
+            "spans": [
+              [
+                21,
+                49
+              ]
+            ],
+            "status": "ok",
+            "text": "2026-03-18T08:13:28Z deploy slot-scheduler v2.8.2: Log the profile name on every recompute"
+          }
+        ],
+        "given_label": "likely",
+        "history": [
+          {
+            "actor": "orchestrator",
+            "from": null,
+            "reason": "Claim drafted.",
+            "step": "draft",
+            "to": "likely"
+          }
+        ],
+        "id": "C9",
+        "label": "likely",
+        "role": "ruled_out",
+        "status": "kept",
+        "text": "The slot-scheduler v2.8.2 deploy that morning is an unlikely cause, because picking-app does not call slot-scheduler."
+      }
+    ],
+    "flags": [],
+    "next_steps": [
+      {
+        "needs_human_approval": true,
+        "text": "Ask the picking supervisor for the list of affected SKUs and devices, and compare it with the SKUs marked stale on 18 March and the 2 handhelds the push skipped."
+      },
+      {
+        "needs_human_approval": true,
+        "text": "Check whether the picking-app host pk-1 still holds the unshipped logs for 14:02Z to 15:11Z, and recover them if so."
+      },
+      {
+        "needs_human_approval": true,
+        "text": "Have the inventory-sync owners review the 18 March sync runs around 13:21Z to 13:25Z and the SKUs still marked stale."
+      },
+      {
+        "needs_human_approval": true,
+        "text": "Until the cause is known, consider holding further handheld firmware pushes during picking hours."
+      }
+    ],
+    "open_questions": [
+      {
+        "evidence_ids": [
+          "ROW-skus-SKU-0105",
+          "ROW-skus-SKU-0280"
+        ],
+        "text": "Do the roughly 40 reported SKUs match the 41 SKUs that a count shows as stale with a last sync on 18 March? The count matches the report, but the identities were not compared."
+      },
+      {
+        "evidence_ids": [
+          "ROW-skus-SKU-0105",
+          "MET-scan_error_rate-20260318T1515"
+        ],
+        "text": "Why did the errors clear by 15:15Z if SKUs are still marked stale?"
+      },
+      {
+        "evidence_ids": [
+          "LOG-011443"
+        ],
+        "text": "Did the 2 handhelds skipped by the firmware push also show \"item not found\"? If they did, the firmware push alone would not explain it."
+      },
+      {
+        "evidence_ids": [
+          "DEP-0243"
+        ],
+        "text": "Did the inventory-sync v4.2.3 deploy at 11:29Z, with its stricter supplier file reader, contribute to the stale SKUs or the queue growth?"
+      },
+      {
+        "evidence_ids": [
+          "CFG-0429",
+          "LOG-011454"
+        ],
+        "text": "Did the firmware push itself cause the inventory-sync queue growth from 13:40Z, or was the timing a coincidence?"
+      }
+    ],
+    "outcome": "insufficient_evidence",
+    "summary": "Scan errors rose from 13:40Z on 18 March, after both a handheld firmware push (13:30Z) and a burst of SKUs that last synced around 13:24Z. Either could produce \"item not found\". Picking-app logs are missing from 14:02Z to 15:11Z, so the evidence does not settle the cause, and recurrence cannot be ruled out."
+  },
+  "incident": {
+    "id": "INC-1057",
+    "reporter_message": "This afternoon pickers saw \"item not found\" on their handhelds for about 40 SKUs, starting around 14:00. The items were on the shelves. It had cleared by about 15:15 and nobody has reported it since. We would like to know what caused it and whether it can come back.",
+    "title": "Pickers see \"item not found\" on about 40 SKUs"
+  },
+  "ledgers": {
+    "orchestrator": [
+      "CFG-0422",
+      "CFG-0423",
+      "DEP-0237",
+      "DEP-0238",
+      "CFG-0424",
+      "DEP-0239",
+      "CFG-0425",
+      "CFG-0426",
+      "DEP-0240",
+      "DEP-0241",
+      "CFG-0427",
+      "DEP-0242",
+      "DEP-0243",
+      "CFG-0429",
+      "LOG-011414",
+      "LOG-011469",
+      "LOG-011473",
+      "LOG-011475",
+      "LOG-011368",
+      "LOG-011424",
+      "LOG-011438",
+      "LOG-011454",
+      "LOG-011470",
+      "LOG-011486",
+      "LOG-011541",
+      "MET-inventory_queue_depth-20260318T1230",
+      "MET-inventory_queue_depth-20260318T1355",
+      "MET-inventory_queue_depth-20260318T1400",
+      "MET-inventory_queue_depth-20260318T1405",
+      "MET-inventory_queue_depth-20260318T1435",
+      "MET-inventory_queue_depth-20260318T1440",
+      "MET-inventory_queue_depth-20260318T1445",
+      "MET-inventory_queue_depth-20260318T1555",
+      "ROW-log_coverage-COV-0318-01",
+      "ROW-log_coverage-COV-0012",
+      "ROW-log_coverage-COV-0011",
+      "ROW-log_coverage-COV-0010",
+      "ROW-log_coverage-COV-0009",
+      "ROW-log_coverage-COV-0008",
+      "ROW-log_coverage-COV-0007",
+      "ROW-log_coverage-COV-0006",
+      "ROW-log_coverage-COV-0005",
+      "ROW-log_coverage-COV-0004",
+      "ROW-log_coverage-COV-0003",
+      "ROW-log_coverage-COV-0002",
+      "ROW-log_coverage-COV-0001",
+      "LOG-011441",
+      "LOG-011442",
+      "LOG-011451",
+      "LOG-011462",
+      "LOG-011467",
+      "LOG-011471",
+      "LOG-011472",
+      "LOG-011478",
+      "LOG-011485",
+      "LOG-011493",
+      "LOG-011495",
+      "LOG-011497",
+      "LOG-011511",
+      "LOG-011516",
+      "LOG-011529",
+      "DOC-rb-handhelds-3",
+      "DOC-rb-inventory-sync-2",
+      "DOC-catalog-7",
+      "DOC-rb-handhelds-1",
+      "DOC-rb-inventory-sync-4",
+      "ROW-scanner_devices-HH-19",
+      "ROW-scanner_devices-HH-39",
+      "ROW-scanner_devices-HH-18",
+      "ROW-scanner_devices-HH-38",
+      "ROW-scanner_devices-HH-37",
+      "ROW-scanner_devices-HH-16",
+      "ROW-scanner_devices-HH-36",
+      "ROW-scanner_devices-HH-15",
+      "ROW-scanner_devices-HH-35",
+      "ROW-scanner_devices-HH-14",
+      "ROW-scanner_devices-HH-34",
+      "ROW-scanner_devices-HH-13",
+      "ROW-scanner_devices-HH-12",
+      "ROW-scanner_devices-HH-32",
+      "ROW-scanner_devices-HH-11",
+      "MET-scan_error_rate-20260318T1300",
+      "MET-scan_error_rate-20260318T1340",
+      "MET-scan_error_rate-20260318T1345",
+      "MET-scan_error_rate-20260318T1350",
+      "MET-scan_error_rate-20260318T1355",
+      "MET-scan_error_rate-20260318T1515",
+      "MET-scan_error_rate-20260318T1555",
+      "LOG-011443",
+      "LOG-011453",
+      "LOG-011459",
+      "LOG-011464",
+      "LOG-011468",
+      "LOG-011527",
+      "LOG-011537",
+      "LOG-011538",
+      "LOG-011549",
+      "ROW-skus-SKU-0105",
+      "ROW-skus-SKU-0028",
+      "ROW-skus-SKU-0259",
+      "ROW-skus-SKU-0182",
+      "ROW-skus-SKU-0203",
+      "ROW-skus-SKU-0126",
+      "ROW-skus-SKU-0049",
+      "ROW-skus-SKU-0280",
+      "DOC-rb-handhelds-2",
+      "DOC-rb-inventory-sync-5"
+    ],
+    "reviewer": [
+      "LOG-011412",
+      "LOG-011424",
+      "LOG-011427",
+      "LOG-011438",
+      "LOG-011441",
+      "LOG-011442",
+      "LOG-011451",
+      "LOG-011454",
+      "LOG-011462",
+      "LOG-011467",
+      "LOG-011470",
+      "LOG-011471",
+      "LOG-011472",
+      "LOG-011478",
+      "LOG-011485",
+      "LOG-011486",
+      "LOG-011493",
+      "LOG-011495",
+      "LOG-011497",
+      "LOG-011511",
+      "LOG-011414",
+      "LOG-011416",
+      "LOG-011417",
+      "LOG-011423",
+      "LOG-011439",
+      "LOG-011443",
+      "LOG-011453",
+      "LOG-011459",
+      "LOG-011464",
+      "LOG-011468",
+      "LOG-011469",
+      "LOG-011473",
+      "LOG-011475",
+      "LOG-011527",
+      "LOG-011537",
+      "LOG-011538",
+      "LOG-011549",
+      "DOC-rb-handhelds-3",
+      "DOC-rb-handhelds-2",
+      "DOC-rb-handhelds-1",
+      "DOC-rb-inventory-sync-5",
+      "DOC-rn-inventory-sync-4.2.0-3",
+      "CFG-0427",
+      "DEP-0242",
+      "DEP-0243",
+      "CFG-0429",
+      "ROW-scanner_devices-HH-17",
+      "ROW-scanner_devices-HH-33",
+      "ROW-scanner_devices-HH-20",
+      "ROW-scanner_devices-HH-40",
+      "ROW-scanner_devices-HH-01",
+      "ROW-scanner_devices-HH-21",
+      "ROW-scanner_devices-HH-02",
+      "ROW-scanner_devices-HH-22",
+      "MET-scan_error_rate-20260318T1300",
+      "MET-scan_error_rate-20260318T1340",
+      "MET-scan_error_rate-20260318T1345",
+      "MET-scan_error_rate-20260318T1350",
+      "MET-scan_error_rate-20260318T1355",
+      "MET-scan_error_rate-20260318T1515",
+      "MET-scan_error_rate-20260318T1540",
+      "DOC-rb-inventory-sync-1",
+      "ROW-skus-SKU-0105",
+      "ROW-skus-SKU-0028",
+      "ROW-skus-SKU-0259",
+      "ROW-skus-SKU-0182",
+      "ROW-skus-SKU-0203",
+      "ROW-skus-SKU-0126",
+      "ROW-skus-SKU-0049",
+      "ROW-skus-SKU-0280",
+      "ROW-skus-SKU-0224",
+      "ROW-skus-SKU-0147",
+      "ROW-skus-SKU-0070",
+      "ROW-skus-SKU-0245",
+      "ROW-skus-SKU-0168",
+      "ROW-skus-SKU-0091",
+      "ROW-skus-SKU-0014",
+      "ROW-log_coverage-COV-0001",
+      "ROW-log_coverage-COV-0002",
+      "ROW-log_coverage-COV-0003",
+      "ROW-log_coverage-COV-0004",
+      "ROW-log_coverage-COV-0005",
+      "ROW-log_coverage-COV-0006",
+      "ROW-log_coverage-COV-0007",
+      "ROW-log_coverage-COV-0008",
+      "ROW-log_coverage-COV-0009",
+      "ROW-log_coverage-COV-0010",
+      "MET-inventory_queue_depth-20260318T1300",
+      "MET-inventory_queue_depth-20260318T1355",
+      "MET-inventory_queue_depth-20260318T1400",
+      "MET-inventory_queue_depth-20260318T1405",
+      "MET-inventory_queue_depth-20260318T1435",
+      "MET-inventory_queue_depth-20260318T1440",
+      "MET-inventory_queue_depth-20260318T1445",
+      "MET-inventory_queue_depth-20260318T1525",
+      "DOC-catalog-7",
+      "DOC-rb-handhelds-5"
+    ]
+  },
+  "meta": {
+    "attempts": 2,
+    "commit": "2aca329+dirty",
+    "cost_usd": 0.9332,
+    "dataset_hash": "0e80fd5c3091c5d5704f758e53be5a121223702b2f0153e6cad119e5bafec5de",
+    "driver": "claude-code",
+    "effort": {
+      "orchestrator": "low",
+      "reviewer": "low"
+    },
+    "generation": 2,
+    "incident_id": "INC-1057",
+    "label": "Investigation of INC-1057",
+    "mode": "investigation",
+    "model": "claude-opus-5-6",
+    "prompt_hash": "9db64ee28172a6a6fc07b4ca64bdff5669acd5148786af11fb5fadbc3a9e5b5a",
+    "recorded_at": "2026-12-24T12:26:11.669Z",
+    "run_id": "R3",
+    "steps": 10,
+    "tokens": {
+      "input": 137521,
+      "output": 8589
+    },
+    "tool_spec_hash": "4b72d7da012b660f52bebadc5ffb9075979d3fb5a1bc5517320427390b4ffb7f"
+  },
+  "objections": [],
+  "review": {
+    "checked": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C7",
+      "C8",
+      "C9"
+    ],
+    "objections": [],
+    "verdict": "approve"
+  },
+  "revised": null,
+  "state": "completed",
+  "steps": [
+    {
+      "phase": "investigate",
+      "role": "orchestrator",
+      "seq": 0,
+      "step": {
+        "note": "List the evidence sources and the changes around the incident to start a timeline.",
+        "toolCalls": [
+          {
+            "id": "cc-0-0",
+            "input": {},
+            "name": "list_sources"
+          },
+          {
+            "id": "cc-0-1",
+            "input": {
+              "from": "2026-03-17T00:00:00Z",
+              "to": "2026-03-18T16:00:00Z"
+            },
+            "name": "list_changes"
+          }
+        ]
+      },
+      "tool_results": [
+        {
+          "call_id": "cc-0-0",
+          "chars": 1620,
+          "hash": "e1cbd4f4a08aa7fbee8e610c8d45bea4a36455150c7c1aad54622fd772ece803",
+          "is_error": false,
+          "name": "list_sources"
+        },
+        {
+          "call_id": "cc-0-1",
+          "chars": 1718,
+          "hash": "dd2a1d2b43d7843892470c99bf4e0665449f2f33b439940290bd0e31a62a157c",
+          "is_error": false,
+          "name": "list_changes"
+        }
+      ],
+      "usage": {
+        "cacheCreationTokens": 6204,
+        "cacheReadTokens": 741,
+        "costUsd": 0.0540018,
+        "durationMs": 4802,
+        "inputTokens": 2,
+        "outputTokens": 203,
+        "promptChars": 13657
+      }
+    },
+    {
+      "phase": "investigate",
+      "role": "orchestrator",
+      "seq": 1,
+      "step": {
+        "note": "Compare picking-app and inventory-sync logs with the queue depth around 14:00 to test the firmware and sync hypotheses.",
+        "toolCalls": [
+          {
+            "id": "cc-1-0",
+            "input": {
+              "from": "2026-03-18T13:00:00Z",
+              "level_min": "WARN",
+              "limit": 15,
+              "service": "picking-app",
+              "to": "2026-03-18T16:00:00Z"
+            },
+            "name": "search_logs"
+          },
+          {
+            "id": "cc-1-1",
+            "input": {
+              "from": "2026-03-18T11:00:00Z",
+              "level_min": "WARN",
+              "limit": 20,
+              "service": "inventory-sync",
+              "to": "2026-03-18T16:00:00Z"
+            },
+            "name": "search_logs"
+          },
+          {
+            "id": "cc-1-2",
+            "input": {
+              "from": "2026-03-18T12:30:00Z",
+              "series": "inventory_queue_depth",
+              "step": "5m",
+              "to": "2026-03-18T16:00:00Z"
+            },
+            "name": "get_metric"
+          }
+        ]
+      },
+      "tool_results": [
+        {
+          "call_id": "cc-1-0",
+          "chars": 559,
+          "hash": "a0db423dd14383c4ffb67ba9d505e30f104feac0c0d208850b876888c50b1c04",
+          "is_error": false,
+          "name": "search_logs"
+        },
+        {
+          "call_id": "cc-1-1",
+          "chars": 902,
+          "hash": "59f3ee2496450230ace37d018e6c2af2bfd0e341de49519761a089a6f5dc1092",
+          "is_error": false,
+          "name": "search_logs"
+        },
+        {
+          "call_id": "cc-1-2",
+          "chars": 1635,
+          "hash": "544072c19e3a3516671c7c6e6173ae56acec16ba7ee524cdf10b87f58ae9be9e",
+          "is_error": false,
+          "name": "get_metric"
+        }
+      ],
+      "usage": {
+        "cacheCreationTokens": 3015,
+        "cacheReadTokens": 5759,
+        "costUsd": 0.0343875,
+        "durationMs": 5136,
+        "inputTokens": 2,
+        "outputTokens": 434,
+        "promptChars": 17376
+      }
+    },
+    {
+      "phase": "investigate",
+      "role": "orchestrator",
+      "seq": 2,
+      "step": {
+        "note": "Check log coverage gaps, INFO-level sync logs around the queue growth, and runbook guidance to separate the supplier, deploy and firmware hypotheses.",
+        "toolCalls": [
+          {
+            "id": "cc-2-0",
+            "input": {
+              "columns": [
+                "coverage_id",
+                "service",
+                "from_ts",
+                "to_ts",
+                "reason"
+              ],
+              "limit": 13,
+              "order_by": {
+                "column": "from_ts",
+                "dir": "desc"
+              },
+              "table": "log_coverage"
+            },
+            "name": "query_rows"
+          },
+          {
+            "id": "cc-2-1",
+            "input": {
+              "from": "2026-03-18T13:20:00Z",
+              "level_min": "INFO",
+              "limit": 20,
+              "service": "inventory-sync",
+              "to": "2026-03-18T15:20:00Z"
+            },
+            "name": "search_logs"
+          },
+          {
+            "id": "cc-2-2",
+            "input": {
+              "limit": 5,
+              "query": "item not found scan sync queue firmware 4.2.0"
+            },
+            "name": "search_docs"
+          },
+          {
+            "id": "cc-2-3",
+            "input": {
+              "columns": [
+                "device_id",
+                "depot_id",
+                "model",
+                "firmware",
+                "last_push_at"
+              ],
+              "limit": 15,
+              "order_by": {
+                "column": "last_push_at",
+                "dir": "desc"
+              },
+              "table": "scanner_devices"
+            },
+            "name": "query_rows"
+          }
+        ]
+      },
+      "tool_results": [
+        {
+          "call_id": "cc-2-0",
+          "chars": 2530,
+          "hash": "545cfdc3e5ba4e83a7a2413cc3c93dd818ea8a9d18518d99f141da1d05332211",
+          "is_error": false,
+          "name": "query_rows"
+        },
+        {
+          "call_id": "cc-2-1",
+          "chars": 2319,
+          "hash": "1426903f47a2963f93c4e009da2799956fe24fd60d1889c3f657f0111c789e84",
+          "is_error": false,
+          "name": "search_logs"
+        },
+        {
+          "call_id": "cc-2-2",
+          "chars": 1560,
+          "hash": "c771fd702fc05ff372f89192ff35935e0a44606a78538809131ffdc7fd6ea80b",
+          "is_error": false,
+          "name": "search_docs"
+        },
+        {
+          "call_id": "cc-2-3",
+          "chars": 2498,
+          "hash": "0c6e2de1f35f769cc9d9ebe0e9fc3f4c4065a54b24b40faa38198ab693830606",
+          "is_error": false,
+          "name": "query_rows"
+        }
+      ],
+      "usage": {
+        "cacheCreationTokens": 5011,
+        "cacheReadTokens": 5759,
+        "costUsd": 0.052642699999999994,
+        "durationMs": 6035,
+        "inputTokens": 2,
+        "outputTokens": 543,
+        "promptChars": 21254
+      }
+    },
+    {
+      "phase": "investigate",
+      "role": "orchestrator",
+      "seq": 3,
+      "step": {
+        "note": "Compare scan error timing, handheld logs, SKU sync state and firmware notes to separate the firmware and sync-queue hypotheses.",
+        "toolCalls": [
+          {
+            "id": "cc-3-0",
+            "input": {
+              "from": "2026-03-18T13:00:00Z",
+              "series": "scan_error_rate",
+              "step": "5m",
+              "to": "2026-03-18T16:00:00Z"
+            },
+            "name": "get_metric"
+          },
+          {
+            "id": "cc-3-1",
+            "input": {
+              "from": "2026-03-18T13:29:00Z",
+              "level_min": "INFO",
+              "limit": 20,
+              "service": "picking-app",
+              "to": "2026-03-18T15:40:00Z"
+            },
+            "name": "search_logs"
+          },
+          {
+            "id": "cc-3-2",
+            "input": {
+              "columns": [
+                "sku_id",
+                "name",
+                "sync_state",
+                "last_synced_at",
+                "stock_level"
+              ],
+              "limit": 8,
+              "order_by": {
+                "column": "last_synced_at",
+                "dir": "desc"
+              },
+              "table": "skus",
+              "where": [
+                {
+                  "column": "sync_state",
+                  "op": "=",
+                  "value": "stale"
+                }
+              ]
+            },
+            "name": "query_rows"
+          },
+          {
+            "id": "cc-3-3",
+            "input": {
+              "limit": 5,
+              "query": "handheld firmware push restart list loading stale SKUs"
+            },
+            "name": "search_docs"
+          }
+        ]
+      },
+      "tool_results": [
+        {
+          "call_id": "cc-3-0",
+          "chars": 1375,
+          "hash": "07e7438607f3802481e547f02bc78e8bd24e382f0809e01428ef25c6d86b85e2",
+          "is_error": false,
+          "name": "get_metric"
+        },
+        {
+          "call_id": "cc-3-1",
+          "chars": 1559,
+          "hash": "bdab65165fc335491f2203f7edcda87aa7722ca1916c79bc92f64d40a18815b7",
+          "is_error": false,
+          "name": "search_logs"
+        },
+        {
+          "call_id": "cc-3-2",
+          "chars": 1520,
+          "hash": "01197c5514da9208b8603e59ac4013cd439319015fa3ae4ca5a3ba3a1c55baea",
+          "is_error": false,
+          "name": "query_rows"
+        },
+        {
+          "call_id": "cc-3-3",
+          "chars": 1603,
+          "hash": "e2f2ba7e11d8ff5fc388fd74429904260acf8d494a0e5a701f365b423d98d6c0",
+          "is_error": false,
+          "name": "search_docs"
+        }
+      ],
+      "usage": {
+        "cacheCreationTokens": 10058,
+        "cacheReadTokens": 5759,
+        "costUsd": 0.0980991,
+        "durationMs": 8092,
+        "inputTokens": 2,
+        "outputTokens": 765,
+        "promptChars": 31219
+      }
+    },
+    {
+      "phase": "investigate",
+      "role": "orchestrator",
+      "seq": 4,
+      "step": {
+        "note": "Count the SKUs that went stale on 18 March, to test whether they match the roughly 40 SKUs reported.",
+        "toolCalls": [
+          {
+            "id": "cc-4-0",
+            "input": {
+              "columns": [
+                "sku_id",
+                "sync_state",
+                "last_synced_at"
+              ],
+              "count_only": true,
+              "table": "skus",
+              "where": [
+                {
+                  "column": "sync_state",
+                  "op": "=",
+                  "value": "stale"
+                },
+                {
+                  "column": "last_synced_at",
+                  "op": ">=",
+                  "value": "2026-03-18T00:00:00Z"
+                }
+              ]
+            },
+            "name": "query_rows"
+          }
+        ]
+      },
+      "tool_results": [
+        {
+          "call_id": "cc-4-0",
+          "chars": 148,
+          "hash": "bf6ecd71f6cee9aae50500bf6537d8ebc191583f7fa2aced2214224d01693494",
+          "is_error": false,
+          "name": "query_rows"
+        }
+      ],
+      "usage": {
+        "cacheCreationTokens": 13534,
+        "cacheReadTokens": 5759,
+        "costUsd": 0.12318,
+        "durationMs": 7858,
+        "inputTokens": 2,
+        "outputTokens": 614,
+        "promptChars": 38326
+      }
+    },
+    {
+      "phase": "investigate",
+      "role": "orchestrator",
+      "seq": 5,
+      "step": {
+        "note": "Submit the RCA as insufficient evidence, because two causes remain plausible and the picking-app logs have a gap during the incident.",
+        "toolCalls": [
+          {
+            "id": "cc-5-0",
+            "input": {
+              "claims": [
+                {
+                  "citations": [
+                    {
+                      "evidence_id": "LOG-011469",
+                      "quote": "scan lookup returned not_found count=57 window_s=60"
+                    },
+                    {
+                      "evidence_id": "MET-scan_error_rate-20260318T1355",
+                      "quote": "scan_error_rate 2026-03-18T13:55Z = 9"
+                    },
+                    {
+                      "evidence_id": "MET-scan_error_rate-20260318T1300",
+                      "quote": "scan_error_rate 2026-03-18T13:00Z = 0.4"
+                    }
+                  ],
+                  "id": "C1",
+                  "label": "confirmed",
+                  "role": "impact",
+                  "text": "Handheld lookups were returning not_found in volume by 13:58Z, and the scan error rate had risen to 9 by 13:55Z from a baseline of 0.4."
+                },
+                {
+                  "citations": [
+                    {
+                      "evidence_id": "MET-scan_error_rate-20260318T1340",
+                      "quote": "scan_error_rate 2026-03-18T13:40Z = 1.6"
+                    },
+                    {
+                      "evidence_id": "MET-scan_error_rate-20260318T1515",
+                      "quote": "scan_error_rate 2026-03-18T15:15Z = 0.4"
+                    }
+                  ],
+                  "id": "C2",
+                  "label": "likely",
+                  "role": "fact",
+                  "text": "The scan error rate was already above baseline at 13:40Z, earlier than the reported start of about 14:00, and was back at 0.4 by 15:15Z."
+                },
+                {
+                  "citations": [
+                    {
+                      "evidence_id": "CFG-0429",
+                      "quote": "handheld_firmware: 4.1.2 -> 4.2.0"
+                    },
+                    {
+                      "evidence_id": "LOG-011443",
+                      "quote": "firmware push complete version=4.2.0 devices_updated=38 devices_skipped=2"
+                    }
+                  ],
+                  "id": "C3",
+                  "label": "confirmed",
+                  "role": "fact",
+                  "text": "Firmware 4.2.0 was pushed to handhelds at about 13:30Z, updating 38 devices and skipping 2."
+                },
+                {
+                  "citations": [
+                    {
+                      "evidence_id": "LOG-011470",
+                      "quote": "sync queue growing depth=650 target=100"
+                    },
+                    {
+                      "evidence_id": "MET-inventory_queue_depth-20260318T1400",
+                      "quote": "inventory_queue_depth 2026-03-18T14:00Z = 780"
+                    },
+                    {
+                      "evidence_id": "LOG-011511",
+                      "quote": "sync queue back under target depth=60 target=100"
+                    }
+                  ],
+                  "id": "C4",
+                  "label": "confirmed",
+                  "role": "fact",
+                  "text": "The inventory-sync queue grew well past its target of 100 from about 13:40Z and was back under target by 14:55Z."
+                },
+                {
+                  "citations": [
+                    {
+                      "evidence_id": "ROW-skus-SKU-0105",
+                      "quote": "sync_state=stale, last_synced_at=2026-03-18T13:24:58Z"
+                    },
+                    {
+                      "evidence_id": "ROW-skus-SKU-0280",
+                      "quote": "sync_state=stale, last_synced_at=2026-03-18T13:23:03Z"
+                    },
+                    {
+                      "evidence_id": "LOG-011438",
+                      "quote": "rate limited feed=supplier-b retry_after_s=600"
+                    }
+                  ],
+                  "id": "C5",
+                  "label": "confirmed",
+                  "role": "fact",
+                  "text": "Several SKUs are marked stale with a last sync between about 13:23Z and 13:25Z, just after supplier-b was rate limited at 13:21Z."
+                },
+                {
+                  "citations": [
+                    {
+                      "evidence_id": "ROW-log_coverage-COV-0318-01",
+                      "quote": "from_ts=2026-03-18T14:02:00Z, to_ts=2026-03-18T15:11:00Z, reason=shipper_down"
+                    },
+                    {
+                      "evidence_id": "LOG-011527",
+                      "quote": "log shipper reconnected"
+                    }
+                  ],
+                  "id": "C6",
+                  "label": "confirmed",
+                  "role": "fact",
+                  "text": "Picking-app logs are missing from 14:02Z to 15:11Z, which covers most of the reported incident and the recovery."
+                },
+                {
+                  "citations": [
+                    {
+                      "evidence_id": "DOC-rb-handhelds-3",
+                      "quote": "inventory-sync has left SKUs marked stale and picking-app leaves them out of the list"
+                    },
+                    {
+                      "evidence_id": "DOC-rb-inventory-sync-5",
+                      "quote": "It means a sync run did not finish"
+                    }
+                  ],
+                  "depends_on": [
+                    "C5"
+                  ],
+                  "id": "C7",
+                  "label": "unverified",
+                  "role": "hypothesis",
+                  "text": "Hypothesis A: an interrupted inventory sync left SKUs stale and picking-app omitted them from handheld lists; against it, SKUs are still marked stale in the current table although the errors cleared."
+                },
+                {
+                  "citations": [
+                    {
+                      "evidence_id": "DOC-rb-handhelds-2",
+                      "quote": "After a push a device restarts once and reloads its SKU list from picking-app."
+                    },
+                    {
+                      "evidence_id": "DOC-rb-handhelds-3",
+                      "quote": "the list is still loading after a restart"
+                    }
+                  ],
+                  "depends_on": [
+                    "C3"
+                  ],
+                  "id": "C8",
+                  "label": "unverified",
+                  "role": "hypothesis",
+                  "text": "Hypothesis B: the firmware push restarted handhelds and their SKU lists were incomplete while reloading; against it, errors rose about 10 minutes after the push, and no log seen shows a slow or failed reload."
+                },
+                {
+                  "citations": [
+                    {
+                      "evidence_id": "DOC-catalog-7",
+                      "quote": "It does not call slot-scheduler."
+                    },
+                    {
+                      "evidence_id": "DEP-0242",
+                      "quote": "deploy slot-scheduler v2.8.2"
+                    }
+                  ],
+                  "id": "C9",
+                  "label": "likely",
+                  "role": "ruled_out",
+                  "text": "The slot-scheduler v2.8.2 deploy that morning is an unlikely cause, because picking-app does not call slot-scheduler."
+                }
+              ],
+              "flags": [],
+              "next_steps": [
+                {
+                  "needs_human_approval": true,
+                  "text": "Ask the picking supervisor for the list of affected SKUs and devices, and compare it with the SKUs marked stale on 18 March and the 2 handhelds the push skipped."
+                },
+                {
+                  "needs_human_approval": true,
+                  "text": "Check whether the picking-app host pk-1 still holds the unshipped logs for 14:02Z to 15:11Z, and recover them if so."
+                },
+                {
+                  "needs_human_approval": true,
+                  "text": "Have the inventory-sync owners review the 18 March sync runs around 13:21Z to 13:25Z and the SKUs still marked stale."
+                },
+                {
+                  "needs_human_approval": true,
+                  "text": "Until the cause is known, consider holding further handheld firmware pushes during picking hours."
+                }
+              ],
+              "open_questions": [
+                {
+                  "evidence_ids": [
+                    "ROW-skus-SKU-0105",
+                    "ROW-skus-SKU-0280"
+                  ],
+                  "text": "Do the roughly 40 reported SKUs match the 41 SKUs that a count shows as stale with a last sync on 18 March? The count matches the report, but the identities were not compared."
+                },
+                {
+                  "evidence_ids": [
+                    "ROW-skus-SKU-0105",
+                    "MET-scan_error_rate-20260318T1515"
+                  ],
+                  "text": "Why did the errors clear by 15:15Z if SKUs are still marked stale?"
+                },
+                {
+                  "evidence_ids": [
+                    "LOG-011443"
+                  ],
+                  "text": "Did the 2 handhelds skipped by the firmware push also show \"item not found\"? If they did, the firmware push alone would not explain it."
+                },
+                {
+                  "evidence_ids": [
+                    "DEP-0243"
+                  ],
+                  "text": "Did the inventory-sync v4.2.3 deploy at 11:29Z, with its stricter supplier file reader, contribute to the stale SKUs or the queue growth?"
+                },
+                {
+                  "evidence_ids": [
+                    "CFG-0429",
+                    "LOG-011454"
+                  ],
+                  "text": "Did the firmware push itself cause the inventory-sync queue growth from 13:40Z, or was the timing a coincidence?"
+                }
+              ],
+              "outcome": "insufficient_evidence",
+              "summary": "Scan errors rose from 13:40Z on 18 March, after both a handheld firmware push (13:30Z) and a burst of SKUs that last synced around 13:24Z. Either could produce \"item not found\". Picking-app logs are missing from 14:02Z to 15:11Z, so the evidence does not settle the cause, and recurrence cannot be ruled out."
+            },
+            "name": "submit_rca"
+          }
+        ]
+      },
+      "tool_results": [
+        {
+          "call_id": "cc-5-0",
+          "chars": 41,
+          "hash": "e39146b9241d834ed9be20a20e6dd306d9b2817839d8d1fa32d6de65e77b002b",
+          "is_error": false,
+          "name": "submit_rca"
+        }
+      ],
+      "usage": {
+        "cacheCreationTokens": 13808,
+        "cacheReadTokens": 5759,
+        "costUsd": 0.1872784,
+        "durationMs": 28094,
+        "inputTokens": 2,
+        "outputTokens": 3706,
+        "promptChars": 38986
+      }
+    },
+    {
+      "phase": "review",
+      "role": "reviewer",
+      "seq": 6,
+      "step": {
+        "note": "Read inventory-sync and picking-app logs, the handheld and sync runbooks, and changes to test both hypotheses.",
+        "toolCalls": [
+          {
+            "id": "cc-6-0",
+            "input": {
+              "from": "2026-03-18T13:00:00Z",
+              "limit": 20,
+              "service": "inventory-sync",
+              "to": "2026-03-18T15:30:00Z"
+            },
+            "name": "search_logs"
+          },
+          {
+            "id": "cc-6-1",
+            "input": {
+              "from": "2026-03-18T13:00:00Z",
+              "limit": 20,
+              "service": "picking-app",
+              "to": "2026-03-18T15:40:00Z"
+            },
+            "name": "search_logs"
+          },
+          {
+            "id": "cc-6-2",
+            "input": {
+              "limit": 5,
+              "query": "handheld item not found stale SKU list reload"
+            },
+            "name": "search_docs"
+          },
+          {
+            "id": "cc-6-3",
+            "input": {
+              "from": "2026-03-18T00:00:00Z",
+              "to": "2026-03-18T16:00:00Z"
+            },
+            "name": "list_changes"
+          }
+        ]
+      },
+      "tool_results": [
+        {
+          "call_id": "cc-6-0",
+          "chars": 2474,
+          "hash": "ad160523eeb4500b83e4d3be09f2e2a441ea6950bf7e683903c843290d2063eb",
+          "is_error": false,
+          "name": "search_logs"
+        },
+        {
+          "call_id": "cc-6-1",
+          "chars": 2207,
+          "hash": "707d4bdb429ad863d0361a5a94593f0cae672984ff988e020eb48cbdefa0d1ac",
+          "is_error": false,
+          "name": "search_logs"
+        },
+        {
+          "call_id": "cc-6-2",
+          "chars": 1555,
+          "hash": "191095f856c37fe64ece16ac047eff32fecd2e9c1bff9f838e7791a0231207a9",
+          "is_error": false,
+          "name": "search_docs"
+        },
+        {
+          "call_id": "cc-6-3",
+          "chars": 531,
+          "hash": "1baec7a24b71389bed68ee098a1acb386a8e9aab87ba220160a5c7b0db244979",
+          "is_error": false,
+          "name": "list_changes"
+        }
+      ],
+      "usage": {
+        "cacheCreationTokens": 8812,
+        "cacheReadTokens": 0,
+        "costUsd": 0.07938020000000001,
+        "durationMs": 5771,
+        "inputTokens": 2,
+        "outputTokens": 423,
+        "promptChars": 17640
+      }
+    },
+    {
+      "phase": "review",
+      "role": "reviewer",
+      "seq": 7,
+      "step": {
+        "note": "Check stale SKU counts, scanner devices, the scan error metric and slot-scheduler/catalog text to test C2, C5, C7, C8 and C9.",
+        "toolCalls": [
+          {
+            "id": "cc-7-0",
+            "input": {
+              "columns": [
+                "sku",
+                "sync_state",
+                "last_synced_at"
+              ],
+              "limit": 15,
+              "order_by": {
+                "column": "last_synced_at",
+                "dir": "asc"
+              },
+              "table": "skus",
+              "where": [
+                {
+                  "column": "sync_state",
+                  "op": "=",
+                  "value": "stale"
+                },
+                {
+                  "column": "last_synced_at",
+                  "op": ">=",
+                  "value": "2026-03-18T00:00:00Z"
+                }
+              ]
+            },
+            "name": "query_rows"
+          },
+          {
+            "id": "cc-7-1",
+            "input": {
+              "columns": [
+                "firmware",
+                "last_push_at"
+              ],
+              "limit": 8,
+              "order_by": {
+                "column": "last_push_at",
+                "dir": "asc"
+              },
+              "table": "scanner_devices"
+            },
+            "name": "query_rows"
+          },
+          {
+            "id": "cc-7-2",
+            "input": {
+              "from": "2026-03-18T13:00:00Z",
+              "series": "scan_error_rate",
+              "step": "5m",
+              "to": "2026-03-18T15:45:00Z"
+            },
+            "name": "get_metric"
+          },
+          {
+            "id": "cc-7-3",
+            "input": {
+              "limit": 5,
+              "query": "picking-app calls inventory-sync SKU list stale sync run"
+            },
+            "name": "search_docs"
+          }
+        ]
+      },
+      "tool_results": [
+        {
+          "call_id": "cc-7-0",
+          "chars": 198,
+          "hash": "0c11eb4a0f60db4c372d7a4a795bc78d2c8f37420a5efdda50f1d8e25145c927",
+          "is_error": true,
+          "name": "query_rows"
+        },
+        {
+          "call_id": "cc-7-1",
+          "chars": 1412,
+          "hash": "97a21d925d5b9e12da31081af582d39c977324371976d0203ed7d354e80f5a5e",
+          "is_error": false,
+          "name": "query_rows"
+        },
+        {
+          "call_id": "cc-7-2",
+          "chars": 1327,
+          "hash": "421aac6ffc4f7184ba7aa2ae7fdb09333f4d014fe43f54c4cb447eb6cd0f1cfc",
+          "is_error": false,
+          "name": "get_metric"
+        },
+        {
+          "call_id": "cc-7-3",
+          "chars": 1633,
+          "hash": "47fba94626d9182733864917315e8ab25b38eb86966f90cfb1bc0906162e9657",
+          "is_error": false,
+          "name": "search_docs"
+        }
+      ],
+      "usage": {
+        "cacheCreationTokens": 7553,
+        "cacheReadTokens": 5019,
+        "costUsd": 0.07424839999999999,
+        "durationMs": 6359,
+        "inputTokens": 2,
+        "outputTokens": 596,
+        "promptChars": 25266
+      }
+    },
+    {
+      "phase": "review",
+      "role": "reviewer",
+      "seq": 8,
+      "step": {
+        "note": "Count and list the stale SKUs, check the log gap row and queue metric, and look for past incidents to test C4 to C8.",
+        "toolCalls": [
+          {
+            "id": "cc-8-0",
+            "input": {
+              "columns": [
+                "sku_id",
+                "sync_state",
+                "last_synced_at"
+              ],
+              "limit": 15,
+              "order_by": {
+                "column": "last_synced_at",
+                "dir": "desc"
+              },
+              "table": "skus",
+              "where": [
+                {
+                  "column": "sync_state",
+                  "op": "=",
+                  "value": "stale"
+                },
+                {
+                  "column": "last_synced_at",
+                  "op": ">=",
+                  "value": "2026-03-18T00:00:00Z"
+                }
+              ]
+            },
+            "name": "query_rows"
+          },
+          {
+            "id": "cc-8-1",
+            "input": {
+              "columns": [
+                "from_ts",
+                "to_ts",
+                "reason"
+              ],
+              "limit": 10,
+              "table": "log_coverage"
+            },
+            "name": "query_rows"
+          },
+          {
+            "id": "cc-8-2",
+            "input": {
+              "from": "2026-03-18T13:00:00Z",
+              "series": "inventory_queue_depth",
+              "step": "5m",
+              "to": "2026-03-18T15:30:00Z"
+            },
+            "name": "get_metric"
+          },
+          {
+            "id": "cc-8-3",
+            "input": {
+              "limit": 5,
+              "query": "firmware push handheld restart queue sync postmortem"
+            },
+            "name": "search_docs"
+          }
+        ]
+      },
+      "tool_results": [
+        {
+          "call_id": "cc-8-0",
+          "chars": 2734,
+          "hash": "5aec4aa949418624700cb15a18fe489a30db7de2bde6e8f452d3313e004d220b",
+          "is_error": false,
+          "name": "query_rows"
+        },
+        {
+          "call_id": "cc-8-1",
+          "chars": 2001,
+          "hash": "56082bcd160a184d6080f49eb18443d17f0026bb1d7f4db767e6c1a4812c7280",
+          "is_error": false,
+          "name": "query_rows"
+        },
+        {
+          "call_id": "cc-8-2",
+          "chars": 1455,
+          "hash": "c1e8956619db89e3af449a3215eec5043e03a9adbbdbc4572b8c3c0ff5c0dd00",
+          "is_error": false,
+          "name": "get_metric"
+        },
+        {
+          "call_id": "cc-8-3",
+          "chars": 1525,
+          "hash": "84d76ba242a2d092297f7ca11cada9429b54c7dacaaacd082f13c53548d4d627",
+          "is_error": false,
+          "name": "search_docs"
+        }
+      ],
+      "usage": {
+        "cacheCreationTokens": 10271,
+        "cacheReadTokens": 5019,
+        "costUsd": 0.09529910000000001,
+        "durationMs": 6501,
+        "inputTokens": 2,
+        "outputTokens": 553,
+        "promptChars": 30942
+      }
+    },
+    {
+      "phase": "review",
+      "role": "reviewer",
+      "seq": 9,
+      "step": {
+        "note": "Submit the review: the claims held up against the logs, metrics, rows and runbooks I read.",
+        "toolCalls": [
+          {
+            "id": "cc-9-0",
+            "input": {
+              "checked": [
+                "C1",
+                "C2",
+                "C3",
+                "C4",
+                "C5",
+                "C7",
+                "C8",
+                "C9"
+              ],
+              "objections": [],
+              "verdict": "approve"
+            },
+            "name": "submit_review"
+          }
+        ]
+      },
+      "tool_results": [
+        {
+          "call_id": "cc-9-0",
+          "chars": 44,
+          "hash": "6353e6f08dc98e957cc963c86882d6e5d99fa14f1257244d05bf1b372b9e52dc",
+          "is_error": false,
+          "name": "submit_review"
+        }
+      ],
+      "usage": {
+        "cacheCreationTokens": 14642,
+        "cacheReadTokens": 5019,
+        "costUsd": 0.1346828,
+        "durationMs": 9410,
+        "inputTokens": 2,
+        "outputTokens": 752,
+        "promptChars": 39772
+      }
+    }
+  ]
+}

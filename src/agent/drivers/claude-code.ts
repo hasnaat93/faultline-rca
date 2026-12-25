@@ -46,6 +46,18 @@ export interface ClaudeCodeDriverOptions {
   systemPromptDelivery?: 'file' | 'arg';
   /** Receives one line per step with prompt size and usage (no cwd, no session ids). Default: nothing. */
   log?: (line: string) => void;
+  /**
+   * The limits of a role phase, when the caller enforces any. The first line of each prompt then says
+   * how many steps and tool calls the phase has used, so the model can plan. Default: no budget line.
+   */
+  budget?: (role: StepRequest['role'], phase: StepRequest['phase']) => StepBudget | undefined;
+}
+
+export interface StepBudget {
+  /** Model steps of the phase, including the one that submits. */
+  steps: number;
+  /** Tool calls of the phase (terminal calls do not count); omit when the phase has no cap. */
+  toolCalls?: number;
 }
 
 export const DEFAULT_CLAUDE_MODEL = 'claude-opus-5-6';
@@ -74,7 +86,7 @@ export function createClaudeCodeDriver(opts: ClaudeCodeDriverOptions = {}): Driv
     async nextStep(req: StepRequest, signal?: AbortSignal): Promise<StepResponse> {
       if (signal?.aborted) throw new DriverError('transport', 'aborted before the call started', false);
       const system = composeSystem(req);
-      const prompt = renderTranscript(req);
+      const prompt = renderTranscript(req, opts.budget?.(req.role, req.phase));
       const schema = JSON.stringify(outputSchema(req.tools.map((t) => t.name)));
       if (delivery === 'arg' && JSON.stringify(system).length > MAX_SYSTEM_ARG_CHARS) {
         throw new DriverError(
@@ -185,12 +197,39 @@ export function compactToolSpec(tools: ToolSpecForDriver[]): string {
 }
 
 /** The transcript as one text prompt for stdin. Tool results are cut to 6,000 characters each. */
-export function renderTranscript(req: StepRequest): string {
-  const parts: string[] = [`Role: ${req.role}. Phase: ${req.phase}. Model step ${req.seq}.`];
+export function renderTranscript(req: StepRequest, budget?: StepBudget): string {
+  const parts: string[] = [`Role: ${req.role}. Phase: ${req.phase}. Model step ${req.seq}.${budget ? ` ${budgetLine(req, budget)}` : ''}`];
   let stepNo = 0;
   for (const m of req.transcript) parts.push(renderMessage(m, () => ++stepNo));
   parts.push('Decide the next step.');
   return parts.join('\n\n');
+}
+
+/**
+ * What the phase has used so far, counted from the transcript. A revision continues the
+ * orchestrator's transcript, so its count starts after the last user message (the revision request).
+ */
+function budgetLine(req: StepRequest, b: StepBudget): string {
+  let from = 0;
+  if (req.phase === 'revise') {
+    for (let i = req.transcript.length - 1; i >= 0; i -= 1) {
+      if (req.transcript[i]?.kind === 'user') {
+        from = i + 1;
+        break;
+      }
+    }
+  }
+  let steps = 0;
+  let calls = 0;
+  for (const m of req.transcript.slice(from)) {
+    if (m.kind !== 'assistant') continue;
+    steps += 1;
+    calls += m.step.toolCalls.filter((c) => c.name !== 'submit_rca' && c.name !== 'submit_review').length;
+  }
+  const callPart = b.toolCalls !== undefined ? ` and ${calls} of ${b.toolCalls} tool calls` : '';
+  const outOfCalls = b.toolCalls !== undefined && calls >= b.toolCalls;
+  const last = steps + 1 >= b.steps || outOfCalls ? ' No reading is left: call the submit tool now, alone in the step.' : '';
+  return `Budget: you have used ${steps} of ${b.steps} steps${callPart}; this is step ${steps + 1}.${last}`;
 }
 
 function renderMessage(m: TranscriptMessage, nextStep: () => number): string {

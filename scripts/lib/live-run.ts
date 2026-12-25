@@ -12,6 +12,7 @@ import { RecordingMetaSchema } from '../../src/agent/recording';
 import type { EvalRunId, Recording, RecordedStep, RunId } from '../../src/agent/recording';
 import type { Rca } from '../../src/rca/model';
 import { stableStringify } from '../../src/util/stable';
+import { LIVE_BUDGET } from '../../src/agent/prompts/budget';
 import { addSpend, assertCanSpend, SPEND_FILE } from './spend';
 
 /**
@@ -438,10 +439,23 @@ export async function liveRun(spec: LiveRunSpec): Promise<LiveRunResult> {
     }
 
     const standIn = dryRun || spec.claude !== undefined;
+    const limitsUsed: Limits = { ...LIMITS_LIVE, ...LIVE_BUDGET, ...spec.limits };
     const driverFor = (role: 'orchestrator' | 'reviewer'): Driver => {
       const claude = claudeByRole[role];
       return spendGuard(
-        createClaudeCodeDriver({ model, effort: effort[role], log: (line) => log(`${role}: ${line}`), ...(claude ? { claude } : {}) }),
+        createClaudeCodeDriver({
+          model,
+          effort: effort[role],
+          log: (line) => log(`${role}: ${line}`),
+          ...(claude ? { claude } : {}),
+          // The prompts say the same numbers (src/agent/prompts/budget.ts); the loop enforces them below.
+          budget: (r, phase) =>
+            r === 'reviewer'
+              ? { steps: limitsUsed.reviewerSteps }
+              : phase === 'revise'
+                ? { steps: limitsUsed.revisionSteps }
+                : { steps: limitsUsed.orchestratorSteps, toolCalls: limitsUsed.orchestratorToolCalls },
+        }),
         { label, spendFile: paths.spendFile, tally, enabled: !dryRun },
       );
     };
@@ -459,7 +473,7 @@ export async function liveRun(spec: LiveRunSpec): Promise<LiveRunResult> {
         client,
         store,
         taint,
-        limits: { ...LIMITS_LIVE, ...spec.limits },
+        limits: limitsUsed,
         ...(spec.signal ? { signal: spec.signal } : {}),
       });
     } catch (e) {

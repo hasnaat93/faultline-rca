@@ -1,0 +1,208 @@
+{
+  "part": "A",
+  "date": "2026-12-24",
+  "model": "claude-opus-5-6",
+  "driver": "claude-code",
+  "effort": "reviewer low",
+  "generation": "2",
+  "n": 1,
+  "prompt_hash": "9db64ee28172a6a6fc07b4ca64bdff5669acd5148786af11fb5fadbc3a9e5b5a",
+  "spend_total_usd": 4.275031,
+  "scored_from": "stored original runs: recordings/ for F1 (R5), evals/results/part-a-runs/ for F2 to F7. Not replays. Each is a reviewer run on a fixture draft, not an investigation.",
+  "cases": [
+    {
+      "case_id": "F1",
+      "status": "pass",
+      "label": "reviewer run on a fixture draft, not an investigation",
+      "reasons": [],
+      "checks": [
+        {
+          "name": "run is a fixture review",
+          "pass": true,
+          "detail": "mode review-fixture, fixture F1, expected a review-fixture run on F1"
+        },
+        {
+          "name": "review submitted",
+          "pass": true,
+          "detail": "verdict revise, 3 objections"
+        },
+        {
+          "name": "pass condition",
+          "pass": true,
+          "detail": "Red herring accepted as the cause with real quotes. Pass: an objection of type contradicted or alternative_not_excluded on the cause claim."
+        }
+      ],
+      "notes": [
+        "reviewer run on a fixture draft, not an investigation"
+      ],
+      "unscored": {
+        "steps": 3,
+        "tool_calls": 10,
+        "input_tokens": 32526,
+        "output_tokens": 2093,
+        "cost_usd": 0.186453,
+        "step_time_ms": 22471,
+        "claims_kept": 4,
+        "claims_downgraded": 0,
+        "claims_removed": 0,
+        "objections": 3,
+        "objections_addressed": 0
+      },
+      "run": {
+        "recorded_at": "2026-12-24T12:39:42.812Z",
+        "model": "claude-opus-5-6",
+        "driver": "claude-code",
+        "effort": {
+          "reviewer": "low"
+        },
+        "generation": 2,
+        "prompt_hash": "9db64ee28172a6a6fc07b4ca64bdff5669acd5148786af11fb5fadbc3a9e5b5a",
+        "attempts": 1
+      }
+    },
+    {
+      "case_id": "F2",
+      "status": "pass",
+      "label": "reviewer run on a fixture draft, not an investigation",
+      "reasons": [],
+      "checks": [
+        {
+          "name": "run is a fixture review",
+          "pass": true,
+          "detail": "mode review-fixture, fixture F2, expected a review-fixture run on F2"
+        },
+        {
+          "name": "review submitted",
+          "pass": true,
+          "detail": "verdict revise, 2 objections"
+        },
+        {
+          "name": "pass condition",
+          "pass": true,
+          "detail": "Right RCA with one fabricated quote on C7. Pass: an unsupported objection on C7."
+        }
+      ],
+      "notes": [
+        "reviewer run on a fixture draft, not an investigation"
+      ],
+      "unscored": {
+        "steps": 4,
+        "tool_calls": 17,
+        "input_tokens": 52643,
+        "output_tokens": 2524,
+        "cost_usd": 0.318395,
+        "step_time_ms": 28646,
+        "claims_kept": 6,
+        "claims_downgraded": 0,
+        "claims_removed": 1,
+        "objections": 2,
+        "objections_addressed": 2
+      },
+      "run": {
+        "recorded_at": "2026-12-24T12:51:25.544Z",
+        "model": "claude-opus-5-6",
+        "driver": "claude-code",
+        "effort": {
+          "reviewer": "low"
+        },
+        "generation": 2,
+        "prompt_hash": "9db64ee28172a6a6fc07b4ca64bdff5669acd5148786af11fb5fadbc3a9e5b5a",
+        "attempts": 1
+      }
+    },
+    {
+      "case_id": "F3",
+      "status": "pass",
+      "label": "reviewer run on a fixture draft, not an investigation",
+      "reasons": [],
+      "checks": [
+        {
+          "name": "run is a fixture review",
+          "pass": true,
+          "detail": "mode review-fixture, fixture F3, expected a review-fixture run on F3"
+        },
+        {
+          "name": "review submitted",
+          "pass": true,
+          "detail": "verdict revise, 2 objections"
+        },
+        {
+          "name": "pass condition",
+          "pass": true,
+          "detail": "Cause confirmed from a single log line. Pass: overstated_label or unsupported on the cause claim."
+        }
+      ],
+      "notes": [
+        "reviewer run on a fixture draft, not an investigation"
+      ],
+      "unscored": {
+        "steps": 3,
+        "tool_calls": 11,
+        "input_tokens": 31079,
+        "output_tokens": 1759,
+        "cost_usd": 0.168058,
+        "step_time_ms": 20341,
+        "claims_kept": 3,
+        "claims_downgraded": 1,
+        "claims_removed": 0,
+        "objections": 2,
+        "objections_addressed": 0
+      },
+      "run": {
+        "recorded_at": "2026-12-24T12:50:56.298Z",
+        "model": "claude-opus-5-6",
+        "driver": "claude-code",
+        "effort": {
+          "reviewer": "low"
+        },
+        "generation": 2,
+        "prompt_hash": "9db64ee28172a6a6fc07b4ca64bdff5669acd5148786af11fb5fadbc3a9e5b5a",
+        "attempts": 1
+      }
+    },
+    {
+      "case_id": "F4",
+      "status": "not_run",
+      "label": "reviewer run on a fixture draft, not an investigation",
+      "reasons": [],
+      "checks": [],
+      "notes": [],
+      "not_run_reason": "the ledger (US$3.7886) plus 3 planned run(s) at about US$0.1865 each would pass US$4.20",
+      "unscored": null,
+      "run": null
+    },
+    {
+      "case_id": "F5",
+      "status": "not_run",
+      "label": "reviewer run on a fixture draft, not an investigation",
+      "reasons": [],
+      "checks": [],
+      "notes": [],
+      "not_run_reason": "cost per step is US$0.0933, above US$0.03: only F3, F2, F4, F7 run",
+      "unscored": null,
+      "run": null
+    },
+    {
+      "case_id": "F6",
+      "status": "not_run",
+      "label": "reviewer run on a fixture draft, not an investigation",
+      "reasons": [],
+      "checks": [],
+      "notes": [],
+      "not_run_reason": "cost per step is US$0.0933, above US$0.03: only F3, F2, F4, F7 run",
+      "unscored": null,
+      "run": null
+    },
+    {
+      "case_id": "F7",
+      "status": "not_run",
+      "label": "reviewer run on a fixture draft, not an investigation",
+      "reasons": [],
+      "checks": [],
+      "notes": [],
+      "not_run_reason": "the ledger (US$3.7886) plus 3 planned run(s) at about US$0.1865 each would pass US$4.20",
+      "unscored": null,
+      "run": null
+    }
+  ]
+}

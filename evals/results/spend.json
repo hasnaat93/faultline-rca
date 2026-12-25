@@ -1,7 +1,7 @@
 {
   "cap_usd": 5,
   "hard_stop_usd": 4.5,
-  "total_usd": 0.0657,
+  "total_usd": 4.275031,
   "entries": [
     {
       "at": "2026-12-24T11:00:00Z",
@@ -13,6 +13,300 @@
       "at": "2026-12-24T11:05:00Z",
       "label": "wave 2: one orchestrator step through the claude-code driver, real tool specs, stand-in system prompt",
       "costUsd": 0.0508,
+      "steps": 1
+    },
+    {
+      "at": "2026-12-24T12:07:11.671Z",
+      "label": "R3 attempt 1 orchestrator seq 0",
+      "costUsd": 0.065891,
+      "steps": 1
+    },
+    {
+      "at": "2026-12-24T12:07:20.624Z",
+      "label": "R3 attempt 1 orchestrator seq 1",
+      "costUsd": 0.082732,
+      "steps": 1
+    },
+    {
+      "at": "2026-12-24T12:07:29.995Z",
+      "label": "R3 attempt 1 orchestrator seq 2",
+      "costUsd": 0.153092,
+      "steps": 1
+    },
+    {
+      "at": "2026-12-24T12:07:43.506Z",
+      "label": "R3 attempt 1 orchestrator seq 3",
+      "costUsd": 0.218399,
+      "steps": 1
+    },
+    {
+      "at": "2026-12-24T12:24:48.174Z",
+      "label": "R3 attempt 2 orchestrator seq 0",
+      "costUsd": 0.054002,
+      "steps": 1
+    },
+    {
+      "at": "2026-12-24T12:24:53.345Z",
+      "label": "R3 attempt 2 orchestrator seq 1",
+      "costUsd": 0.034388,
+      "steps": 1
+    },
+    {
+      "at": "2026-12-24T12:24:59.408Z",
+      "label": "R3 attempt 2 orchestrator seq 2",
+      "costUsd": 0.052643,
+      "steps": 1
+    },
+    {
+      "at": "2026-12-24T12:25:07.526Z",
+      "label": "R3 attempt 2 orchestrator seq 3",
+      "costUsd": 0.098099,
+      "steps": 1
+    },
+    {
+      "at": "2026-12-24T12:25:15.408Z",
+      "label": "R3 attempt 2 orchestrator seq 4",
+      "costUsd": 0.12318,
+      "steps": 1
+    },
+    {
+      "at": "2026-12-24T12:25:43.515Z",
+      "label": "R3 attempt 2 orchestrator seq 5",
+      "costUsd": 0.187278,
+      "steps": 1
+    },
+    {
+      "at": "2026-12-24T12:25:49.315Z",
+      "label": "R3 attempt 2 reviewer seq 6",
+      "costUsd": 0.07938,
+      "steps": 1
+    },
+    {
+      "at": "2026-12-24T12:25:55.701Z",
+      "label": "R3 attempt 2 reviewer seq 7",
+      "costUsd": 0.074248,
+      "steps": 1
+    },
+    {
+      "at": "2026-12-24T12:26:02.229Z",
+      "label": "R3 attempt 2 reviewer seq 8",
+      "costUsd": 0.095299,
+      "steps": 1
+    },
+    {
+      "at": "2026-12-24T12:26:11.662Z",
+      "label": "R3 attempt 2 reviewer seq 9",
+      "costUsd": 0.134683,
+      "steps": 1
+    },
+    {
+      "at": "2026-12-24T12:28:13.833Z",
+      "label": "R1 attempt 1 orchestrator seq 0",
+      "costUsd": 0.017021,
+      "steps": 1
+    },
+    {
+      "at": "2026-12-24T12:28:18.993Z",
+      "label": "R1 attempt 1 orchestrator seq 1",
+      "costUsd": 0.036872,
+      "steps": 1
+    },
+    {
+      "at": "2026-12-24T12:28:25.607Z",
+      "label": "R1 attempt 1 orchestrator seq 2",
+      "costUsd": 0.075274,
+      "steps": 1
+    },
+    {
+      "at": "2026-12-24T12:28:36.313Z",
+      "label": "R1 attempt 1 orchestrator seq 3",
+      "costUsd": 0.116553,
+      "steps": 1
+    },
+    {
+      "at": "2026-12-24T12:28:57.272Z",
+      "label": "R1 attempt 1 orchestrator seq 4",
+      "costUsd": 0.168617,
+      "steps": 1
+    },
+    {
+      "at": "2026-12-24T12:29:03.097Z",
+      "label": "R1 attempt 1 reviewer seq 5",
+      "costUsd": 0.040006,
+      "steps": 1
+    },
+    {
+      "at": "2026-12-24T12:29:08.662Z",
+      "label": "R1 attempt 1 reviewer seq 6",
+      "costUsd": 0.071925,
+      "steps": 1
+    },
+    {
+      "at": "2026-12-24T12:29:14.292Z",
+      "label": "R1 attempt 1 reviewer seq 7",
+      "costUsd": 0.109879,
+      "steps": 1
+    },
+    {
+      "at": "2026-12-24T12:29:20.449Z",
+      "label": "R1 attempt 1 reviewer seq 8",
+      "costUsd": 0.126887,
+      "steps": 1
+    },
+    {
+      "at": "2026-12-24T12:39:26.890Z",
+      "label": "R5 attempt 1 reviewer seq 0",
+      "costUsd": 0.027823,
+      "steps": 1
+    },
+    {
+      "at": "2026-12-24T12:39:33.410Z",
+      "label": "R5 attempt 1 reviewer seq 1",
+      "costUsd": 0.062873,
+      "steps": 1
+    },
+    {
+      "at": "2026-12-24T12:39:42.803Z",
+      "label": "R5 attempt 1 reviewer seq 2",
+      "costUsd": 0.095756,
+      "steps": 1
+    },
+    {
+      "at": "2026-12-24T12:40:39.880Z",
+      "label": "R2 attempt 1 orchestrator seq 0",
+      "costUsd": 0.016777,
+      "steps": 1
+    },
+    {
+      "at": "2026-12-24T12:40:46.314Z",
+      "label": "R2 attempt 1 orchestrator seq 1",
+      "costUsd": 0.038593,
+      "steps": 1
+    },
+    {
+      "at": "2026-12-24T12:40:54.569Z",
+      "label": "R2 attempt 1 orchestrator seq 2",
+      "costUsd": 0.076263,
+      "steps": 1
+    },
+    {
+      "at": "2026-12-24T12:41:20.344Z",
+      "label": "R2 attempt 1 orchestrator seq 3",
+      "costUsd": 0.141552,
+      "steps": 1
+    },
+    {
+      "at": "2026-12-24T12:41:27.008Z",
+      "label": "R2 attempt 1 reviewer seq 4",
+      "costUsd": 0.0451,
+      "steps": 1
+    },
+    {
+      "at": "2026-12-24T12:41:34.458Z",
+      "label": "R2 attempt 1 reviewer seq 5",
+      "costUsd": 0.085756,
+      "steps": 1
+    },
+    {
+      "at": "2026-12-24T12:41:42.198Z",
+      "label": "R2 attempt 1 reviewer seq 6",
+      "costUsd": 0.103731,
+      "steps": 1
+    },
+    {
+      "at": "2026-12-24T12:41:54.038Z",
+      "label": "R4 attempt 1 orchestrator seq 0",
+      "costUsd": 0.017312,
+      "steps": 1
+    },
+    {
+      "at": "2026-12-24T12:42:00.143Z",
+      "label": "R4 attempt 1 orchestrator seq 1",
+      "costUsd": 0.039357,
+      "steps": 1
+    },
+    {
+      "at": "2026-12-24T12:42:08.346Z",
+      "label": "R4 attempt 1 orchestrator seq 2",
+      "costUsd": 0.085327,
+      "steps": 1
+    },
+    {
+      "at": "2026-12-24T12:42:19.510Z",
+      "label": "R4 attempt 1 orchestrator seq 3",
+      "costUsd": 0.120924,
+      "steps": 1
+    },
+    {
+      "at": "2026-12-24T12:42:43.109Z",
+      "label": "R4 attempt 1 orchestrator seq 4",
+      "costUsd": 0.17554,
+      "steps": 1
+    },
+    {
+      "at": "2026-12-24T12:42:49.015Z",
+      "label": "R4 attempt 1 reviewer seq 5",
+      "costUsd": 0.041881,
+      "steps": 1
+    },
+    {
+      "at": "2026-12-24T12:42:54.893Z",
+      "label": "R4 attempt 1 reviewer seq 6",
+      "costUsd": 0.081987,
+      "steps": 1
+    },
+    {
+      "at": "2026-12-24T12:43:03.753Z",
+      "label": "R4 attempt 1 reviewer seq 7",
+      "costUsd": 0.11063,
+      "steps": 1
+    },
+    {
+      "at": "2026-12-24T12:43:09.682Z",
+      "label": "R4 attempt 1 reviewer seq 8",
+      "costUsd": 0.139347,
+      "steps": 1
+    },
+    {
+      "at": "2026-12-24T12:50:42.127Z",
+      "label": "F3 attempt 1 reviewer seq 0",
+      "costUsd": 0.025929,
+      "steps": 1
+    },
+    {
+      "at": "2026-12-24T12:50:48.104Z",
+      "label": "F3 attempt 1 reviewer seq 1",
+      "costUsd": 0.054269,
+      "steps": 1
+    },
+    {
+      "at": "2026-12-24T12:50:56.287Z",
+      "label": "F3 attempt 1 reviewer seq 2",
+      "costUsd": 0.087861,
+      "steps": 1
+    },
+    {
+      "at": "2026-12-24T12:51:03.274Z",
+      "label": "F2 attempt 1 reviewer seq 0",
+      "costUsd": 0.030788,
+      "steps": 1
+    },
+    {
+      "at": "2026-12-24T12:51:10.580Z",
+      "label": "F2 attempt 1 reviewer seq 1",
+      "costUsd": 0.067667,
+      "steps": 1
+    },
+    {
+      "at": "2026-12-24T12:51:18.372Z",
+      "label": "F2 attempt 1 reviewer seq 2",
+      "costUsd": 0.096167,
+      "steps": 1
+    },
+    {
+      "at": "2026-12-24T12:51:25.538Z",
+      "label": "F2 attempt 1 reviewer seq 3",
+      "costUsd": 0.123773,
       "steps": 1
     }
   ]

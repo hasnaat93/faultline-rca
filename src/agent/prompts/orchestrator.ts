@@ -1,5 +1,6 @@
 import type { IncidentReport } from '../../data/schema';
 import type { Review } from '../../rca/model';
+import { LIVE_BUDGET } from './budget';
 import { formatIncident } from './incident';
 
 /** Orchestrator system prompt (docs/plan.md 3.8). Plain words, kept short: the claude-code driver sends it with the tool specs. */
@@ -22,6 +23,11 @@ EVIDENCE RULES
 - Labels. confirmed: at least two valid citations of two different kinds (for example a log line and a table row) that directly show it. likely: at least one valid citation supports it and nothing you found contradicts it. unverified: a hypothesis or open point. Never claim more than the evidence shows.
 - Each claim is one sentence with a role: primary_cause, mechanism, impact, ruled_out, fact or hypothesis. Use depends_on when a claim rests on another. Give 3 to 20 claims. Outcome root_cause_found needs a primary_cause claim.
 - If the evidence is not enough, set outcome insufficient_evidence. Then no claim may be the primary cause: use unverified hypotheses and list open_questions.
+
+BUDGET
+- You have at most ${LIVE_BUDGET.orchestratorSteps} steps and ${LIVE_BUDGET.orchestratorToolCalls} tool calls in total. Every call in a step counts, whatever it returns. The first line of each prompt shows what you have used.
+- A step that would pass the call limit is not run and the investigation ends with no RCA. Calls to submit_rca do not count, but the submission is a step: call it no later than step ${LIVE_BUDGET.orchestratorSteps - 1}, so that you do not run out of steps.
+- Plan your calls: about 2 to 4 per step, each one aimed at a question. The whole transcript is sent again at every step, so many calls make every later step slower and dearer.
 
 LIMITS
 - Do not take or recommend actions on your own. Put follow-ups in next_steps; each needs human approval.
@@ -52,6 +58,7 @@ export function buildRevisionPrompt(review: Review): string {
     '',
     'Check each objection yourself with the tools. An id the reviewer names counts for the checker only after you retrieve it yourself with a search or list tool in this run; otherwise it is rejected as not seen.',
     'If an objection is right, fix the claim, lower its label or remove it. If it is wrong, keep the claim as it is: the objection then shows as unaddressed. If the primary cause no longer holds, set outcome insufficient_evidence.',
+    `You have at most ${LIVE_BUDGET.revisionSteps} steps. Use the first for at most 4 tool calls to check the objections, or submit at once; the last step must be submit_rca.`,
     'Submit the whole RCA again, not only the changes. Finish by calling submit_rca, alone in its step.',
   );
   return lines.join('\n');

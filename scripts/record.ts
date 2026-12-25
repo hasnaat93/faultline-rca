@@ -16,7 +16,8 @@ import { readSpend, HARD_STOP_USD, CAP_USD } from './lib/spend';
  *   npm run record -- R3                      first attempt of R3
  *   npm run record -- R3 --dry-run            fake claude, no spend, output in a temporary folder
  *   npm run record -- R3 --attempt 2 --reason "prompt defect fixed: ..."   repeat a case
- *   npm run record -- R3 --new-generation     the dataset or tool spec changed since the last run
+ *   npm run record -- R3 --new-generation     the dataset, tool spec or prompts changed since the last run
+ *   npm run record -- --note-file <file>      append the text of a file (outside recordings/) to the Notes of LOG.md, scrubbed
  *   options: --model M, --reviewer-effort low|medium|high, --orchestrator-effort low|medium|high
  *
  * A kept run is written to `recordings/run-rN.json` (sorted keys), `recordings/index.ts` is
@@ -314,10 +315,31 @@ export async function recordRun(opts: RecordOptions): Promise<RecordOutcome> {
 }
 
 // ---------------------------------------------------------------------------------------------
+// Notes: the gate numbers and the per-run paragraphs go into LOG.md through this script, because
+// the edit hook blocks Edit and Write there and a shell redirect would get round the hook.
+
+/**
+ * Appends text to the Notes section of the log. The text is scrubbed first (home paths, session ids,
+ * emails and keys become placeholders) and the result must have no forbidden pattern left. A note
+ * may not contain "## " headings, so the Runs and Generations tables are never touched.
+ */
+export function appendNote(logFile: string, text: string): void {
+  const clean = scrub(text.replace(/\r\n/g, '\n')).trim();
+  if (clean === '') throw new Error('the note is empty');
+  if (/^## /m.test(clean)) throw new Error('a note may not contain "## " headings: use "### "');
+  const hits = findViolations(clean);
+  if (hits.length > 0) throw new Error(`the note still contains forbidden text (${hits.join(', ')})`);
+  const log = readLog(logFile);
+  log.notes = log.notes.trim() === '' ? clean : `${log.notes.trim()}\n\n${clean}`;
+  writeLog(logFile, log);
+}
+
+// ---------------------------------------------------------------------------------------------
 // Command line
 
 interface Cli {
   list: boolean;
+  noteFile?: string;
   runId?: RunId;
   attempt?: number;
   reason?: string;
@@ -347,6 +369,7 @@ export function parseArgs(argv: string[]): Cli {
       if (!Number.isInteger(n) || n < 1) throw new RefusedError('--attempt needs a whole number of 1 or more');
       cli.attempt = n;
     } else if (a === '--reason') cli.reason = value();
+    else if (a === '--note-file') cli.noteFile = value();
     else if (a === '--model') cli.model = value();
     else if (a === '--reviewer-effort' || a === '--orchestrator-effort') {
       const v = value();
@@ -357,7 +380,8 @@ export function parseArgs(argv: string[]): Cli {
     else if ((RUN_IDS as readonly string[]).includes(a.toUpperCase())) cli.runId = a.toUpperCase() as RunId;
     else throw new RefusedError(`unknown run "${a}"; use one of ${RUN_IDS.join(', ')}`);
   }
-  if (!cli.list && !cli.runId) throw new RefusedError(`name a run (${RUN_IDS.join(', ')}) or pass --list`);
+  if (!cli.list && !cli.runId && !cli.noteFile) throw new RefusedError(`name a run (${RUN_IDS.join(', ')}), or pass --list or --note-file <file>`);
+  if (cli.noteFile && cli.runId) throw new RefusedError('--note-file is used alone: it adds text to the log and records nothing');
   return cli;
 }
 
@@ -386,6 +410,17 @@ async function main(): Promise<number> {
   if (cli.list) {
     printList(defaultPaths());
     return 0;
+  }
+  if (cli.noteFile) {
+    try {
+      const paths = defaultPaths();
+      appendNote(paths.logFile, readFileSync(resolve(cli.noteFile), 'utf8'));
+      console.log('note added to recordings/LOG.md');
+      return 0;
+    } catch (e) {
+      console.error(`record: ${e instanceof Error ? e.message : 'could not add the note'}`);
+      return 1;
+    }
   }
   const ac = new AbortController();
   process.once('SIGINT', () => ac.abort());

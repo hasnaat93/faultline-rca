@@ -31,7 +31,7 @@ import { RecordingMetaSchema } from '../src/agent/recording';
 import type { Recording } from '../src/agent/recording';
 import { RECORDINGS } from '../recordings/index';
 import { assertCanSpend, HARD_STOP_USD, readSpend } from '../scripts/lib/spend';
-import { liveRun, serializeRecording } from '../scripts/lib/live-run';
+import { liveRun, PER_CALL_CAP_USD, serializeRecording } from '../scripts/lib/live-run';
 import type { LiveRunResult, LiveRunSpec } from '../scripts/lib/live-run';
 import { isMain } from '../scripts/readme-numbers';
 import { FIXTURE_IDS, loadCases, readKeys } from './drafts';
@@ -74,7 +74,15 @@ export function measuredStepCost(r3: Pick<Recording, 'meta'> | undefined): numbe
  * Which fixtures to run. `done` holds the fixtures that already have a stored run. With no
  * measured cost per step (R3 not recorded) nothing runs: the cost gate has not been passed.
  */
-export function planPartA(o: { done: ReadonlySet<string>; spentUsd: number; stepCostUsd: number | null; hardStopUsd?: number; only?: readonly FixtureId[] }): PartAPlan {
+export function planPartA(o: {
+  done: ReadonlySet<string>;
+  spentUsd: number;
+  stepCostUsd: number | null;
+  hardStopUsd?: number;
+  /** Cost of one fixture run. Default: the plan's estimate, `STEPS_PER_FIXTURE_RUN` times the measured cost per step. */
+  perRunUsd?: number;
+  only?: readonly FixtureId[];
+}): PartAPlan {
   const hardStop = o.hardStopUsd ?? HARD_STOP_USD;
   const pending = PART_A_ORDER.filter((id) => !o.done.has(id) && (!o.only || o.only.includes(id)));
   const plan: PartAPlan = { run: [], skipped: [], stepCostUsd: o.stepCostUsd, reduced: false };
@@ -83,7 +91,7 @@ export function planPartA(o: { done: ReadonlySet<string>; spentUsd: number; step
     return plan;
   }
   plan.reduced = o.stepCostUsd > COST_PER_STEP_LIMIT_USD;
-  const perRun = o.stepCostUsd * STEPS_PER_FIXTURE_RUN;
+  const perRun = o.perRunUsd ?? o.stepCostUsd * STEPS_PER_FIXTURE_RUN;
   let planned = 0;
   let cut = false;
   for (const id of pending) {
@@ -303,14 +311,25 @@ export async function runModelEval(o: MainOptions): Promise<number> {
   if (!o.scoreOnly) {
     const spent = readSpend(spendFile).total_usd;
     const stepCost = o.dryRun ? 0 : measuredStepCost(recordings.R3);
-    const plan = planPartA({ done: new Set(Object.keys(fixtureRuns)), spentUsd: spent, stepCostUsd: stepCost, ...(o.only ? { only: o.only } : {}) });
+    // The plan guessed 6 steps for a reviewer run. Once R5 (also a reviewer-only run on a fixture draft) is
+    // recorded, its measured cost replaces the guess. Then the ceiling is also the last moment a call may start
+    // (the ledger refuses a call that could pass the hard stop at the per-call cap), so a run is not planned
+    // that the ledger would stop halfway.
+    const r5Cost = recordings.R5 && recordings.R5.meta.cost_usd > 0 ? recordings.R5.meta.cost_usd : undefined;
+    const plan = planPartA({
+      done: new Set(Object.keys(fixtureRuns)),
+      spentUsd: spent,
+      stepCostUsd: stepCost,
+      ...(r5Cost !== undefined && !o.dryRun ? { perRunUsd: r5Cost, hardStopUsd: HARD_STOP_USD - PER_CALL_CAP_USD } : {}),
+      ...(o.only ? { only: o.only } : {}),
+    });
     for (const s of plan.skipped) {
       notRunReasons.set(s.id, s.reason);
       log(`not run ${s.id}: ${s.reason}`);
     }
     if (plan.stepCostUsd !== null && !o.dryRun) log(`measured cost per step on R3: US$${plan.stepCostUsd.toFixed(4)}${plan.reduced ? ' (above the limit: reduced list)' : ''}; ledger US$${spent.toFixed(4)} of US$${HARD_STOP_USD.toFixed(2)}`);
     const run = o.run ?? liveRun;
-    const estimate = (plan.stepCostUsd ?? 0) * STEPS_PER_FIXTURE_RUN;
+    const estimate = r5Cost !== undefined && !o.dryRun ? r5Cost : (plan.stepCostUsd ?? 0) * STEPS_PER_FIXTURE_RUN;
     for (let i = 0; i < plan.run.length; i++) {
       const id = plan.run[i]!;
       try {
