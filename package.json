@@ -23,6 +23,7 @@
     "eval:det": "tsx evals/run-deterministic.ts",
     "eval:model": "tsx evals/run-model.ts",
     "record": "tsx scripts/record.ts",
+    "make-check-presets": "tsx scripts/make-check-presets.ts",
     "smoke": "tsx scripts/smoke.ts",
     "readme-numbers": "tsx scripts/readme-numbers.ts",
     "scrub-check": "tsx scripts/scrub-check.ts"

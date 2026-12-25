@@ -1,0 +1,208 @@
+/* Check a claim layout. Shared tokens are in tools-ui.module.css. */
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+@media (min-width: 900px) {
+  .layout {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    align-items: start;
+  }
+}
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.section {
+  margin: 0;
+  padding: 0;
+  border: none;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.section > legend {
+  padding: 0;
+  margin-bottom: 4px;
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 0;
+  border-top: 1px solid #c5cec9;
+  min-width: 0;
+}
+.rowHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.rowTitle {
+  font-size: 0.875rem;
+  font-weight: 650;
+  margin: 0;
+}
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.presets {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: end;
+}
+.origin {
+  margin: 0;
+  font-size: 0.875rem;
+  color: #47554f;
+}
+.checkbox {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 32px;
+}
+.checkbox input {
+  width: 18px;
+  height: 18px;
+  margin: 3px 0 0;
+  accent-color: #14201c;
+}
+
+.report {
+  min-width: 0;
+  border-top: 2px solid #15211d;
+  padding-top: 12px;
+}
+.report[aria-busy='true'] .reportBody {
+  opacity: 0.55;
+}
+.reportHeading {
+  outline-offset: 4px;
+}
+.result {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  align-items: stretch;
+  margin-bottom: 8px;
+}
+.resultText {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.sentence {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.struck {
+  text-decoration: line-through;
+  text-decoration-color: #a8231b;
+  text-decoration-thickness: 2px;
+}
+.outcomeLine {
+  margin: 0;
+  font-weight: 650;
+}
+.arrow {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.rules {
+  margin: 8px 0;
+  padding: 0 0 0 20px;
+}
+.rules li {
+  margin: 2px 0;
+}
+.history {
+  margin: 4px 0 12px;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+  color: #47554f;
+}
+.history li {
+  padding: 2px 0;
+  overflow-wrap: anywhere;
+}
+.cites {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid #15211d;
+}
+.cite {
+  padding: 10px 0;
+  border-bottom: 1px solid #c5cec9;
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.citeHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+.citeId {
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 13.5px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.status {
+  font-weight: 650;
+}
+.statusOk {
+  color: #0a5c55;
+}
+.statusBad {
+  color: #a8231b;
+}
+.rule {
+  margin: 0;
+  font-size: 0.875rem;
+  color: #47554f;
+}
+.evidence {
+  margin: 4px 0 0;
+  padding: 8px 10px;
+  border: 1px solid #66756e;
+  background: #ffffff;
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 13.5px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 14rem;
+  overflow: auto;
+}
+.note {
+  margin: 16px 0 0;
+  padding: 8px 12px;
+  border-left: 4px solid #14201c;
+  background: #ffffff;
+  font-weight: 600;
+}
+.muted {
+  margin: 8px 0 0;
+  font-size: 0.875rem;
+  color: #47554f;
+}

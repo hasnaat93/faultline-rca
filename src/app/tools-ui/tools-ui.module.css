@@ -1,0 +1,188 @@
+/* Shared by the Workbench and Check a claim screens. Palette values are literal (docs/plan.md 5.2):
+   page #F3F5F2, surface #FFFFFF, ink #15211D, muted #47554F, control border #66756E, hairline #C5CEC9,
+   link and focus #0B4F8A, fault #A8231B, quote highlight #FFE9A3. */
+
+.page {
+  color: #15211d;
+  font-family: ui-sans-serif, 'Segoe UI', system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+.page *,
+.page *::before,
+.page *::after {
+  box-sizing: border-box;
+}
+.page h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  line-height: 1.25;
+  font-weight: 650;
+}
+.page h2 {
+  margin: 0 0 8px;
+  font-size: 1.125rem;
+  line-height: 1.3;
+  font-weight: 650;
+}
+.page a {
+  color: #0b4f8a;
+}
+.page :focus-visible {
+  outline: 3px solid #0b4f8a;
+  outline-offset: 2px;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 16px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #15211d;
+  margin-bottom: 16px;
+}
+.lede {
+  margin: 0;
+  color: #47554f;
+  flex-basis: 100%;
+  max-width: 70ch;
+}
+.liveBadge {
+  font-size: 0.8125rem;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  padding: 2px 8px;
+  border: 1px solid #0a5c55;
+  color: #0a5c55;
+  background: #ffffff;
+  white-space: nowrap;
+}
+
+.mono {
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.mark {
+  background: #ffe9a3;
+  color: #15211d;
+  padding: 0 1px;
+}
+
+/* controls */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.label {
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+.hint {
+  font-size: 0.8125rem;
+  color: #47554f;
+  margin: 0;
+}
+.error {
+  font-size: 0.875rem;
+  color: #a8231b;
+  font-weight: 600;
+  margin: 0;
+}
+.input,
+.select,
+.textarea {
+  width: 100%;
+  min-height: 40px;
+  padding: 6px 8px;
+  font: inherit;
+  color: #15211d;
+  background: #ffffff;
+  border: 1px solid #66756e;
+  border-radius: 0;
+}
+.input.mono,
+.textarea.mono,
+.select.mono {
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 13.5px;
+}
+.textarea {
+  resize: vertical;
+  min-height: 72px;
+}
+.input[aria-invalid='true'],
+.select[aria-invalid='true'],
+.textarea[aria-invalid='true'] {
+  border-color: #a8231b;
+  border-width: 2px;
+}
+.btn {
+  min-height: 40px;
+  padding: 6px 14px;
+  font: inherit;
+  font-weight: 600;
+  color: #15211d;
+  background: #ffffff;
+  border: 1px solid #66756e;
+  border-radius: 0;
+  cursor: pointer;
+}
+.btn:hover:not(:disabled) {
+  background: #e6ebe7;
+}
+.btn:disabled {
+  color: #47554f;
+  background: #e6ebe7;
+  border-color: #c5cec9;
+  cursor: not-allowed;
+}
+.btnPrimary {
+  color: #f3f5f2;
+  background: #14201c;
+  border-color: #14201c;
+}
+.btnPrimary:hover:not(:disabled) {
+  background: #25372f;
+}
+.btnPrimary:disabled {
+  color: #c5cec9;
+  background: #47554f;
+  border-color: #47554f;
+}
+.linkBtn {
+  font: inherit;
+  padding: 0;
+  background: none;
+  border: none;
+  color: #0b4f8a;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.callout {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-left: 4px solid #66756e;
+  background: #ffffff;
+}
+.calloutWarn {
+  border-left-color: #a8231b;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
